@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sound Asset Hub — 游戏音频资产管理平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-base:#0a0b0f;--bg-card:#12131a;--bg-card-hover:#181a24;--bg-sidebar:#0e0f15;
+  --bg-input:#1a1c28;--bg-surface:#14151e;
+  --text-primary:#e8eaf0;--text-secondary:#9398a8;--text-muted:#5c6174;
+  --accent:#6366f1;--accent-hover:#818cf8;--accent-dim:rgba(99,102,241,.12);
+  --cyan:#06b6d4;--cyan-dim:rgba(6,182,212,.12);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --orange:#f97316;--orange-dim:rgba(249,115,22,.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.12);
+  --pink:#ec4899;--pink-dim:rgba(236,72,153,.12);
+  --yellow:#eab308;--yellow-dim:rgba(234,179,8,.12);
+  --border:#1e2030;--border-hover:#2a2d42;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;
+  --shadow:0 2px 12px rgba(0,0,0,.35);
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --nav-h:56px;
+  --sidebar-w:240px;
+  --transition:all .2s ease;
+}
+.light{
+  --bg-base:#f5f6fa;--bg-card:#fff;--bg-card-hover:#f0f1f5;--bg-sidebar:#f8f9fc;
+  --bg-input:#eef0f5;--bg-surface:#f0f1f7;
+  --text-primary:#1a1c28;--text-secondary:#5c6174;--text-muted:#9398a8;
+  --accent:#4f46e5;--accent-hover:#6366f1;--accent-dim:rgba(79,70,229,.08);
+  --cyan-dim:rgba(6,182,212,.08);--green-dim:rgba(34,197,94,.08);
+  --orange-dim:rgba(249,115,22,.08);--red-dim:rgba(239,68,68,.08);
+  --pink-dim:rgba(236,72,153,.08);--yellow-dim:rgba(234,179,8,.08);
+  --border:#dfe1e8;--border-hover:#c5c8d4;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg-base);color:var(--text-primary);line-height:1.6;min-height:100vh;transition:background .3s,color .3s}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:.92rem}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+
+/* NAV */
+.topnav{position:sticky;top:0;z-index:100;height:var(--nav-h);background:var(--bg-sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:8px;backdrop-filter:blur(12px)}
+.topnav .logo{font-weight:700;font-size:1.1rem;color:var(--accent);margin-right:12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.topnav .logo span{font-size:1.2em}
+.tab-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-weight:500;padding:8px 14px;border-radius:var(--radius-sm);transition:var(--transition);white-space:nowrap}
+.tab-btn:hover{color:var(--text-primary);background:var(--accent-dim)}
+.tab-btn.active{color:var(--accent);background:var(--accent-dim)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.theme-toggle{background:var(--bg-input);border:1px solid var(--border);color:var(--text-secondary);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:var(--transition)}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+
+/* LAYOUT */
+.page{display:none;animation:fadeUp .35s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.with-sidebar{display:flex;min-height:calc(100vh - var(--nav-h))}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg-sidebar);border-right:1px solid var(--border);padding:12px 10px;overflow-y:auto;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h))}
+.sidebar-title{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);padding:10px 10px 6px;margin-top:4px}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:.82rem;cursor:pointer;transition:var(--transition);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-item:hover{background:var(--accent-dim);color:var(--text-primary)}
+.sidebar-item.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
+.sidebar-item .icon{font-size:1.05em;flex-shrink:0}
+.sidebar-item .cnt{margin-left:auto;font-size:.72rem;background:var(--bg-input);padding:1px 6px;border-radius:10px;color:var(--text-muted);flex-shrink:0}
+.main-content{flex:1;min-width:0;padding:20px 24px 40px}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:20px}
+.page-header h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.page-header .subtitle{color:var(--text-secondary);font-size:.88rem}
+.page-header .badge{display:inline-flex;align-items:center;gap:4px;background:var(--accent-dim);color:var(--accent);font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:20px;margin-left:10px}
+
+/* CONTROLS BAR */
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:center}
+.search-box{position:relative;flex:1;min-width:200px;max-width:400px}
+.search-box input{width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);padding:9px 14px 9px 38px;border-radius:var(--radius);font-size:.88rem;transition:var(--transition)}
+.search-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.search-box .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.92rem}
+.view-toggle{display:flex;background:var(--bg-input);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.view-toggle button{background:none;border:none;color:var(--text-muted);padding:7px 12px;font-size:.85rem;transition:var(--transition)}
+.view-toggle button.active{background:var(--accent);color:#fff}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:var(--transition)}
+.card:hover{border-color:var(--border-hover);background:var(--bg-card-hover);transform:translateY(-1px);box-shadow:var(--shadow)}
+.card-cat{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:8px}
+.card .cn-name{font-size:1rem;font-weight:600;color:var(--text-primary);margin-bottom:2px;line-height:1.4}
+.card .en-name{font-size:.8rem;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:10px}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta-tag{font-size:.72rem;padding:2px 8px;border-radius:4px;background:var(--bg-input);color:var(--text-secondary)}
+.meta-tag.files{font-family:var(--font-mono);color:var(--cyan)}
+.meta-tag.loop{background:var(--green-dim);color:var(--green)}
+.meta-tag.oneshot{background:var(--bg-input);color:var(--text-muted)}
+.card .desc{font-size:.78rem;color:var(--text-secondary);margin-top:8px;line-height:1.5}
+.card .path{font-size:.72rem;font-family:var(--font-mono);color:var(--text-muted);margin-top:6px;padding:4px 8px;background:var(--bg-input);border-radius:4px;word-break:break-all}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead{background:var(--bg-surface)}
+th{text-align:left;padding:10px 14px;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border);white-space:nowrap;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg-card-hover)}
+td .cn{font-weight:500;color:var(--text-primary)}
+td .en{font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono)}
+
+/* DASHBOARD */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;transition:var(--transition)}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat-card .stat-icon{font-size:1.8rem;margin-bottom:6px}
+.stat-card .stat-val{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-card .stat-label{font-size:.78rem;color:var(--text-secondary);margin-top:2px}
+
+.section-title{font-size:1.1rem;font-weight:700;margin:24px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.section-title .sec-badge{font-size:.72rem;font-weight:500;background:var(--accent-dim);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cat-chip{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:var(--transition)}
+.cat-chip:hover{border-color:var(--accent);background:var(--bg-card-hover)}
+.cat-chip .chip-icon{font-size:1.4rem}
+.cat-chip .chip-info{flex:1;min-width:0}
+.cat-chip .chip-cn{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-chip .chip-en{font-size:.7rem;color:var(--text-muted);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-chip .chip-count{font-size:.72rem;color:var(--cyan);font-weight:600;background:var(--cyan-dim);padding:2px 8px;border-radius:10px;flex-shrink:0}
+
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.spec-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.spec-card h4{font-size:.88rem;font-weight:600;margin-bottom:8px;color:var(--accent)}
+.spec-card p{font-size:.8rem;color:var(--text-secondary);line-height:1.6}
+
+/* BGM */
+.bgm-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:var(--transition)}
+.bgm-card:hover{border-color:var(--border-hover);background:var(--bg-card-hover);transform:translateY(-1px)}
+.bgm-card .bgm-name{font-size:.95rem;font-weight:600}
+.bgm-card .bgm-file{font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px}
+.bgm-card .bgm-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.bgm-card .bgm-tag{font-size:.68rem;padding:2px 7px;border-radius:4px;background:var(--accent-dim);color:var(--accent)}
+
+/* GAME TYPE */
+.gt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;padding:20px 24px 40px}
+.gt-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;transition:var(--transition)}
+.gt-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px)}
+.gt-card .gt-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.gt-card .gt-icon{font-size:2rem}
+.gt-card .gt-type{font-size:1.1rem;font-weight:700}
+.gt-card .gt-section{margin-bottom:10px}
+.gt-card .gt-section-title{font-size:.72rem;font-weight:600;text-transform:uppercase;color:var(--text-muted);letter-spacing:.05em;margin-bottom:6px}
+.gt-card .gt-tags{display:flex;flex-wrap:wrap;gap:4px}
+.gt-card .gt-tag{font-size:.74rem;padding:3px 9px;border-radius:4px;background:var(--cyan-dim);color:var(--cyan)}
+.gt-card .gt-tag.bgm{background:var(--pink-dim);color:var(--pink)}
+.gt-card .gt-counts{display:flex;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.gt-card .gt-count-item{font-size:.78rem;color:var(--text-secondary)}
+.gt-card .gt-count-item strong{color:var(--text-primary);font-weight:700}
+
+/* FORM */
+.form-page{max-width:720px;margin:0 auto;padding:20px 24px 60px}
+.form-example{background:var(--cyan-dim);border:1px solid rgba(6,182,212,.2);border-radius:var(--radius);padding:16px;margin-bottom:24px;font-size:.82rem;color:var(--text-secondary);line-height:1.7}
+.form-example strong{color:var(--cyan);font-weight:600}
+.form-example .ex-title{font-size:.88rem;font-weight:600;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.form-group label .req{color:var(--red);margin-left:2px}
+.form-group input[type=text],.form-group input[type=url],.form-group input[type=date],.form-group select,.form-group textarea{width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);padding:10px 14px;border-radius:var(--radius-sm);transition:var(--transition)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-group textarea{min-height:100px;resize:vertical}
+.form-group select option{background:var(--bg-card);color:var(--text-primary)}
+.checkbox-group,.radio-group{display:flex;flex-wrap:wrap;gap:8px}
+.checkbox-group label,.radio-group label{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--text-secondary);cursor:pointer;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);transition:var(--transition);font-weight:400}
+.checkbox-group label:hover,.radio-group label:hover{border-color:var(--accent);background:var(--accent-dim)}
+.checkbox-group input:checked+span,.radio-group input:checked+span{color:var(--accent);font-weight:600}
+.form-submit{background:var(--accent);color:#fff;border:none;padding:12px 32px;border-radius:var(--radius);font-size:.92rem;font-weight:600;transition:var(--transition);width:100%;margin-top:8px}
+.form-submit:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.form-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.form-feedback{margin-top:12px;padding:12px;border-radius:var(--radius-sm);font-size:.85rem;display:none}
+.form-feedback.success{display:block;background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.form-feedback.error{display:block;background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);max-width:640px;width:90%;max-height:80vh;overflow-y:auto;padding:28px}
+.modal h2{font-size:1.2rem;margin-bottom:16px;color:var(--accent)}
+.modal-close{float:right;background:none;border:none;color:var(--text-muted);font-size:1.4rem;cursor:pointer;margin:-8px -8px 0 0}
+.modal-close:hover{color:var(--text-primary)}
+.naming-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:12px}
+.naming-table th,.naming-table td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.naming-table th{background:var(--bg-surface);font-weight:600;color:var(--text-secondary)}
+.naming-table code{font-family:var(--font-mono);font-size:.78rem;background:var(--bg-input);padding:2px 6px;border-radius:3px;color:var(--cyan)}
+
+/* NO RESULTS */
+.no-results{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.no-results .nr-icon{font-size:3rem;margin-bottom:10px}
+.no-results p{font-size:.92rem}
+
+/* FOOTER */
+.site-footer{text-align:center;padding:20px;font-size:.75rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:20px}
+
+/* PAGINATION */
+.pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:20px;flex-wrap:wrap}
+.pagination button{background:var(--bg-input);border:1px solid var(--border);color:var(--text-secondary);padding:6px 12px;border-radius:var(--radius-sm);font-size:.8rem;transition:var(--transition)}
+.pagination button:hover{border-color:var(--accent);color:var(--accent)}
+.pagination button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination .page-info{font-size:.78rem;color:var(--text-muted);padding:0 8px}
+
+/* MOBILE */
+@media(max-width:768px){
+  .topnav{overflow-x:auto;gap:4px;padding:0 10px}
+  .tab-btn{padding:7px 10px;font-size:.8rem}
+  .sidebar{display:none;position:fixed;top:var(--nav-h);left:0;bottom:0;z-index:90;width:260px;box-shadow:4px 0 20px rgba(0,0,0,.4)}
+  .sidebar.mobile-open{display:block}
+  .mobile-sidebar-toggle{display:flex!important}
+  .main-content{padding:14px}
+  .cards-grid{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .gt-grid{grid-template-columns:1fr;padding:14px}
+  .form-page{padding:14px 14px 40px}
+}
+@media(min-width:769px){
+  .mobile-sidebar-toggle{display:none!important}
+}
+.mobile-sidebar-toggle{background:var(--bg-input);border:1px solid var(--border);color:var(--text-secondary);width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;font-size:1rem}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo"><span>🎧</span> Sound Asset Hub</div>
+  <button class="tab-btn active" data-tab="dashboard">仪表盘</button>
+  <button class="tab-btn" data-tab="sfx">音效资产</button>
+  <button class="tab-btn" data-tab="bgm">BGM曲库</button>
+  <button class="tab-btn" data-tab="gametype">游戏类型</button>
+  <button class="tab-btn" data-tab="form">需求问卷</button>
+  <div class="nav-right">
+    <button class="mobile-sidebar-toggle" onclick="toggleMobileSidebar()" title="侧边栏">☰</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+  </div>
+</nav>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div id="page-dashboard" class="page active">
+  <div style="max-width:1100px;margin:0 auto;padding:20px 24px 40px">
+    <div class="page-header">
+      <h1>仪表盘 Dashboard</h1>
+      <p class="subtitle">专业音效设计师手工制作 · 全部可商用授权</p>
+    </div>
+
+    <div class="stat-row" id="dash-stats"></div>
+
+    <div class="section-title">分类总览 <span class="sec-badge">26 类</span></div>
+    <div class="cat-grid" id="dash-cats"></div>
+
+    <div class="section-title">音频规格 Format Specifications</div>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h4>📁 文件格式</h4>
+        <p>WAV 无损格式 (48kHz / 24bit)，兼容所有主流游戏引擎（Unity / Unreal / Godot / Cocos 等）</p>
+      </div>
+      <div class="spec-card">
+        <h4>🔄 Loop 标记</h4>
+        <p>环境音效 / 氛围循环均已制作无缝 Loop 点，标注 loop=true 的条目可直接循环播放</p>
+      </div>
+      <div class="spec-card">
+        <h4>📂 命名规范</h4>
+        <p>统一采用 <code style="font-family:var(--font-mono);background:var(--bg-input);padding:2px 6px;border-radius:3px;color:var(--cyan)">category/sub/filename.wav</code> 路径结构，便于批量导入
+          <a href="#" onclick="showNamingModal();return false" style="margin-left:6px;font-size:.78rem;color:var(--accent)">查看详细规范 →</a>
+        </p>
+      </div>
+      <div class="spec-card">
+        <h4>🎨 变体池设计</h4>
+        <p>关键音效提供 2~8 个随机变体（_00~_0N），避免重复播放感，提升沉浸体验</p>
+      </div>
+    </div>
+
+    <div class="section-title">制作工艺 Craftsmanship</div>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h4>🎙️ 专业录制</h4>
+        <p>由专业音效设计师在录音棚录制与设计，确保高品质与一致性</p>
+      </div>
+      <div class="spec-card">
+        <h4>🛡️ 商用授权</h4>
+        <p>全部素材支持商业项目使用，可用于发行游戏、应用与多媒体产品</p>
+      </div>
+      <div class="spec-card">
+        <h4>🔧 引擎适配</h4>
+        <p>针对游戏引擎优化，包含 Wwise / FMOD 兼容的元数据标注</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SFX ===================== -->
+<div id="page-sfx" class="page">
+  <div class="with-sidebar">
+    <aside class="sidebar" id="sfx-sidebar"></aside>
+    <div class="main-content">
+      <div class="page-header">
+        <h1>音效资产 Sound Assets <span class="badge" id="sfx-count-badge"></span></h1>
+        <p class="subtitle">浏览全部音效条目，查阅中英文名称与文件路径</p>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="sfx-search" placeholder="搜索音效名称（中/英文）…">
+        </div>
+        <div class="view-toggle">
+          <button class="active" data-view="grid" onclick="setSfxView('grid')">卡片</button>
+          <button data-view="table" onclick="setSfxView('table')">表格</button>
+        </div>
+      </div>
+      <div id="sfx-grid" class="cards-grid"></div>
+      <div id="sfx-table" class="table-wrap" style="display:none"></div>
+      <div id="sfx-pagination" class="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== BGM ===================== -->
+<div id="page-bgm" class="page">
+  <div class="with-sidebar">
+    <aside class="sidebar" id="bgm-sidebar"></aside>
+    <div class="main-content">
+      <div class="page-header">
+        <h1>BGM 曲库 <span class="badge" id="bgm-count-badge"></span></h1>
+        <p class="subtitle">浏览全部背景音乐条目，专业音效设计师手工制作</p>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="bgm-search" placeholder="搜索BGM名称…">
+        </div>
+      </div>
+      <div id="bgm-grid" class="cards-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GAME TYPE ===================== -->
+<div id="page-gametype" class="page">
+  <div class="page-header" style="padding:20px 24px 0">
+    <h1>游戏类型速查 Game Types <span class="badge">20 类型</span></h1>
+    <p class="subtitle">按游戏类型快速查看推荐音效分类与BGM风格</p>
+  </div>
+  <div class="gt-grid" id="gt-grid"></div>
+</div>
+
+<!-- ===================== FORM ===================== -->
+<div id="page-form" class="page">
+  <div class="form-page">
+    <div class="page-header">
+      <h1>需求问卷 Request Form</h1>
+      <p class="subtitle">提交您的音频需求，我们将尽快响应</p>
+    </div>
+
+    <div class="form-example">
+      <div class="ex-title">💡 填写示例 Example</div>
+      <strong>姓名：</strong>王小明 &nbsp;|&nbsp; <strong>联系方式：</strong>wxm@studio.com<br>
+      <strong>项目名称：</strong>《幻境编年史》 &nbsp;|&nbsp; <strong>游戏类型：</strong>角色扮演<br>
+      <strong>所需音效类型：</strong>战斗音效、拟音、环境氛围<br>
+      <strong>详细描述：</strong>需要一套中世纪风格ARPG的完整音效包，包含近战武器（刀剑、锤子）、远程弓箭、森林及地下城环境音，约200个素材。<br>
+      <strong>参考链接：</strong>https://example.com/reference &nbsp;|&nbsp; <strong>优先级：</strong>普通 &nbsp;|&nbsp; <strong>截止日期：</strong>2026-06-01
+    </div>
+
+    <form id="request-form" onsubmit="submitForm(event)">
+      <div class="form-group">
+        <label>姓名 Name<span class="req">*</span></label>
+        <input type="text" name="name" required placeholder="您的姓名或团队名">
+      </div>
+      <div class="form-group">
+        <label>联系方式 Contact<span class="req">*</span></label>
+        <input type="text" name="contact" required placeholder="邮箱 / 微信 / QQ">
+      </div>
+      <div class="form-group">
+        <label>项目名称 Project</label>
+        <input type="text" name="project" placeholder="游戏/项目名称（如有）">
+      </div>
+      <div class="form-group">
+        <label>游戏类型 Game Type</label>
+        <select name="game_type" id="form-game-type">
+          <option value="">-- 请选择 --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>所需音效类型 SFX Types</label>
+        <div class="checkbox-group" id="form-sfx-checks"></div>
+      </div>
+      <div class="form-group">
+        <label>详细描述 Description<span class="req">*</span></label>
+        <textarea name="description" required placeholder="请描述您的具体音效/BGM需求，包括风格、数量、使用场景等"></textarea>
+      </div>
+      <div class="form-group">
+        <label>参考链接 Reference</label>
+        <input type="url" name="reference" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label>优先级 Priority</label>
+        <div class="radio-group">
+          <label><input type="radio" name="priority" value="低" checked><span>低 Low</span></label>
+          <label><input type="radio" name="priority" value="普通"><span>普通 Normal</span></label>
+          <label><input type="radio" name="priority" value="高"><span>高 High</span></label>
+          <label><input type="radio" name="priority" value="紧急"><span>紧急 Urgent</span></label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>截止日期 Deadline</label>
+        <input type="date" name="deadline">
+      </div>
+      <div class="form-group">
+        <label>备注 Notes</label>
+        <textarea name="notes" placeholder="其他补充信息" style="min-height:60px"></textarea>
+      </div>
+      <button type="submit" class="form-submit" id="form-submit-btn">提交需求 Submit</button>
+      <div id="form-feedback" class="form-feedback"></div>
+    </form>
+  </div>
+</div>
+
+<!-- NAMING MODAL -->
+<div class="modal-overlay" id="naming-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeNamingModal()">✕</button>
+    <h2>📂 文件命名规范 Naming Convention</h2>
+    <p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:14px">所有音效文件遵循统一的路径结构，方便批量导入和版本管理。</p>
+    <table class="naming-table">
+      <thead><tr><th>层级</th><th>说明</th><th>示例</th></tr></thead>
+      <tbody>
+        <tr><td>分类目录</td><td>对应 CATEGORIES ID</td><td><code>2_foley/</code></td></tr>
+        <tr><td>子目录</td><td>对应 subfolder</td><td><code>footstep_dirt/</code></td></tr>
+        <tr><td>文件名</td><td>描述_变体编号</td><td><code>dry_walk_00.wav</code></td></tr>
+        <tr><td>变体池</td><td>_00~_0N 编号</td><td><code>dry_walk_00~03.wav</code></td></tr>
+        <tr><td>循环标记</td><td>文件名含 _loop_</td><td><code>cave_small_loop_00.wav</code></td></tr>
+        <tr><td>完整路径</td><td>cat/sub/file.wav</td><td><code>2_foley/footstep_dirt/dry_walk_02.wav</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer class="site-footer">
+  Sound Asset Hub — 专业音效设计师手工制作 · 全部可商用授权<br>
+  最后更新：2026年4月2日
+</footer>
+
+<script>
+// ========== DATA ==========
+const CATEGORIES = [
+  { id: "1_ui", name: "用户界面 UI", nameEn: "User Interface", icon: "🖥️", count: 24, subfolders: ["btn","popup","achievement","countdown","currency"] },
+  { id: "2_foley", name: "拟音", nameEn: "Foley", icon: "👟", count: 125, subfolders: ["footstep_dirt","footstep_grass","footstep_water","footstep_wood","footstep_stone","footstep_metal","footstep_carpet","footstep_snow","footstep_sand","cloth","bag","vault","crouch","hit","deathfall"] },
+  { id: "3_combat", name: "战斗音效", nameEn: "Combat", icon: "⚔️", count: 62, subfolders: ["melee","range","explosion","spell","combo","boss"] },
+  { id: "4_ambient", name: "环境氛围", nameEn: "Ambient", icon: "🌿", count: 30, subfolders: ["city","nature","cave","weather"] },
+  { id: "5_magic", name: "魔法与超自然", nameEn: "Magic & Supernatural", icon: "✨", count: 29, subfolders: ["element","energy","teleport","timestop","curse","summon","buff","barrier"] },
+  { id: "6_item", name: "物品交互与道具", nameEn: "Items & Props", icon: "🎒", count: 33, subfolders: ["weapon","armor","container","potion","food","lock","book","explosive"] },
+  { id: "7_vehicle", name: "载具与机械", nameEn: "Vehicles & Machinery", icon: "🚗", count: 31, subfolders: ["car","moto","heli","plane","boat","tank","mech"] },
+  { id: "8_disaster", name: "自然灾难", nameEn: "Natural Disasters", icon: "🌋", count: 16, subfolders: ["earthquake","rockslide","tsunami","volcano","tornado","sandstorm","blizzard"] },
+  { id: "9_building", name: "建筑与机关", nameEn: "Architecture & Mechanisms", icon: "🏛️", count: 30, subfolders: ["door","elevator","trap","lever","gear","collapse","glass"] },
+  { id: "10_cyber", name: "科技与赛博朋克", nameEn: "Sci-fi & Cyberpunk", icon: "🤖", count: 25, subfolders: ["keyboard","robot","scan","shield","data","hack","emp","hologram","city_loop"] },
+  { id: "11_stinger", name: "结算短音乐 Stinger", nameEn: "Stingers", icon: "🎵", count: 13, subfolders: ["victory","fail","countdown","mission","levelup","combo","loot"] },
+  { id: "12_sports", name: "体育竞技", nameEn: "Sports", icon: "⚽", count: 29, subfolders: ["basketball","soccer","billiards","pingpong","tennis","gym","swim"] },
+  { id: "13_creature", name: "动物与生物", nameEn: "Creatures & Animals", icon: "🐉", count: 43, subfolders: ["dog","cat","horse","bird","dragon","zombie","swarm","giant"] },
+  { id: "14_casual", name: "解谜与休闲", nameEn: "Puzzle & Casual", icon: "🧩", count: 24, subfolders: ["match","slide","code","gear","chest","fish","pinball","card"] },
+  { id: "15_narrative", name: "剧情叙事", nameEn: "Narrative", icon: "📖", count: 7, subfolders: ["flashback","reveal","entrance","map","letter","anomaly"] },
+  { id: "16_farm", name: "建造种植经营", nameEn: "Building & Farming", icon: "🌾", count: 21, subfolders: ["build","demolish","plant","harvest","mine","craft","trade","npc"] },
+  { id: "17_era", name: "时代特化", nameEn: "Historical Eras", icon: "⏳", count: 37, subfolders: ["medieval","eastasia","steampunk","pirate","ww2","modern"] },
+  { id: "18_board", name: "棋牌桌游", nameEn: "Board & Card Games", icon: "♟️", count: 35, subfolders: ["chess","poker","dice","chips","result","clock"] },
+  { id: "19_stg", name: "飞行射击 STG", nameEn: "Shoot'em Up", icon: "🚀", count: 24, subfolders: ["engine","ship","weapon","hit","explosion","bomb","powerup","score"] },
+  { id: "20_rpg", name: "养成/回合制 RPG", nameEn: "RPG / Turn-based", icon: "🎮", count: 17, subfolders: ["creature","capture","evolve","turn","status","attr","exp","affection","hatch"] },
+  { id: "21_rhythm", name: "音游·节奏", nameEn: "Rhythm Games", icon: "🥁", count: 21, subfolders: ["judge","drum","string","slide","combo","clear","break"] },
+  { id: "22_tower", name: "塔防·策略", nameEn: "Tower Defense", icon: "🏰", count: 24, subfolders: ["build","attack","deploy","wave","energy","skill"] },
+  { id: "23_rogue", name: "Roguelike", nameEn: "Roguelike", icon: "💀", count: 9, subfolders: ["room","relic","curse","death","run","floor","event","boss","killstreak"] },
+  { id: "24_platform", name: "平台跳跃", nameEn: "Platformer", icon: "🦘", count: 23, subfolders: ["jump","dash","springpad","grapple","checkpoint","platform","death","invincible"] },
+  { id: "25_sim", name: "模拟经营", nameEn: "Simulation", icon: "🏪", count: 12, subfolders: ["customer","cashier","order","shop","reputation","day","season","staff","festival"] },
+  { id: "26_avg", name: "AVG 视觉小说", nameEn: "Visual Novel", icon: "📝", count: 9, subfolders: ["typewriter","dialogue","cg","emotion","cg_unlock","choice","chapter","ending"] },
+  { id: "27_ui2", name: "用户界面与交互", nameEn: "UI & Interaction", icon: "🖱️", count: 34, subfolders: ["common","hud","sci","magic_ui","casual_ui","horror_ui"] },
+  { id: "28_character", name: "角色与生物", nameEn: "Characters & Creatures", icon: "🧑", count: 49, subfolders: ["footstep2","cloth2","voice","monster"] },
+  { id: "29_weapon", name: "战斗与武器", nameEn: "Combat & Weapons", icon: "🗡️", count: 28, subfolders: ["melee2","firearm","scifi_weapon","throwable"] },
+  { id: "30_magic2", name: "魔法与超自然", nameEn: "Magic & Supernatural 2", icon: "🔮", count: 25, subfolders: ["fire","ice","thunder","water","wind","buff2","debuff","teleport2"] },
+  { id: "31_vehicle2", name: "载具与机械", nameEn: "Vehicles & Machinery 2", icon: "🚙", count: 27, subfolders: ["land","air","mech2"] },
+  { id: "32_pickup", name: "物品与拾取", nameEn: "Items & Pickup", icon: "💎", count: 14, subfolders: ["coin","consumable","tool","container2"] },
+  { id: "33_ambient2", name: "环境底噪与氛围", nameEn: "Environment & Ambience", icon: "🌲", count: 18, subfolders: ["nature2","urban","horror_amb"] },
+  { id: "34_casual2", name: "休闲与益智", nameEn: "Casual & Puzzle", icon: "🎯", count: 6, subfolders: ["match2","combo2","timer"] },
+  { id: "35_sports2", name: "体育与竞技", nameEn: "Sports & Competition", icon: "🏆", count: 7, subfolders: ["ball","arena"] }
+];
+
+const SOUND_ASSETS = [
+  { cat: "1_ui", sub: "btn", name: "按键音_科技感·机械液压", nameEn: "Button Click - Tech / Hydraulic", count: 3, files: "tech_00~02.wav", desc: "按下/弹起/长按各1，金属机械质感", loop: false },
+  { cat: "1_ui", sub: "btn", name: "按键音_物理感·响板快门", nameEn: "Button Click - Physical / Snap", count: 3, files: "physical_00~02.wav", desc: "轻力/中力/重力各1，清脆弹跳感", loop: false },
+  { cat: "1_ui", sub: "btn", name: "取消音_故障·数字衰变", nameEn: "Cancel - Glitch / Digital Decay", count: 2, files: "cancel_glitch_00~01.wav", desc: "电子毛刺/故障感，2个随机变体", loop: false },
+  { cat: "1_ui", sub: "btn", name: "页面切换音·维度折叠", nameEn: "Page Transition - Dimensional Fold", count: 2, files: "page_in_00.wav  page_out_00.wav", desc: "进入页面1个 + 退出页面1个", loop: false },
+  { cat: "1_ui", sub: "btn", name: "滑块调节音·连续反馈", nameEn: "Slider Adjust - Continuous Feedback", count: 3, files: "slider_00~02.wav", desc: "左端点/右端点/中段滑动各1个", loop: false },
+  { cat: "1_ui", sub: "popup", name: "弹窗_危险警报", nameEn: "Popup - Danger Alert", count: 2, files: "alert_00~01.wav", desc: "2种紧急程度（警告/严重）", loop: false },
+  { cat: "1_ui", sub: "popup", name: "弹窗_系统通知", nameEn: "Popup - System Notification", count: 2, files: "notify_00~01.wav", desc: "2种重要程度（提醒/重要）", loop: false },
+  { cat: "1_ui", sub: "countdown", name: "倒计时提示音·核弹倒数", nameEn: "Countdown - Final Seconds", count: 3, files: "final_00~02.wav", desc: "最后3秒各1个，递增紧迫感", loop: false },
+  { cat: "1_ui", sub: "currency", name: "货币奖励_小额金币", nameEn: "Coin Reward - Small", count: 2, files: "coin_small_00~01.wav", desc: "2个随机变体，清脆感", loop: false },
+  { cat: "1_ui", sub: "currency", name: "货币奖励_中额奖励", nameEn: "Coin Reward - Medium", count: 2, files: "coin_medium_00~01.wav", desc: "2个随机变体，厚重感", loop: false },
+  { cat: "2_foley", sub: "footstep_dirt", name: "脚步_土地（干燥）·走路变体池", nameEn: "Footstep Dirt (Dry) - Walk", count: 4, files: "dry_walk_00~03.wav", desc: "4个随机变体，干土质感", loop: false },
+  { cat: "2_foley", sub: "footstep_dirt", name: "脚步_土地（干燥）·跑步变体池", nameEn: "Footstep Dirt (Dry) - Run", count: 4, files: "dry_run_00~03.wav", desc: "4个随机变体，节奏加快", loop: false },
+  { cat: "2_foley", sub: "footstep_dirt", name: "脚步_土地（湿润）·走路变体池", nameEn: "Footstep Dirt (Wet) - Walk", count: 4, files: "wet_walk_00~03.wav", desc: "4个随机变体，湿滑感", loop: false },
+  { cat: "2_foley", sub: "footstep_dirt", name: "脚步_土地（湿润）·跑步变体池", nameEn: "Footstep Dirt (Wet) - Run", count: 4, files: "wet_run_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_dirt", name: "脚步_土地·跳跃起跳+落地", nameEn: "Footstep Dirt - Jump & Land", count: 2, files: "jump_00.wav  land_00.wav", desc: "起跳1个 + 落地1个", loop: false },
+  { cat: "2_foley", sub: "footstep_grass", name: "脚步_草地（干燥）·走路变体池", nameEn: "Footstep Grass (Dry) - Walk", count: 4, files: "dry_walk_00~03.wav", desc: "4个随机变体，草叶摩擦感", loop: false },
+  { cat: "2_foley", sub: "footstep_grass", name: "脚步_草地（干燥）·跑步变体池", nameEn: "Footstep Grass (Dry) - Run", count: 4, files: "dry_run_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_grass", name: "脚步_草地（湿润）·走路变体池", nameEn: "Footstep Grass (Wet) - Walk", count: 4, files: "wet_walk_00~03.wav", desc: "4个随机变体，湿草沉重感", loop: false },
+  { cat: "2_foley", sub: "footstep_grass", name: "脚步_草地（湿润）·跑步变体池", nameEn: "Footstep Grass (Wet) - Run", count: 4, files: "wet_run_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_grass", name: "脚步_草地·跳跃起跳+落地", nameEn: "Footstep Grass - Jump & Land", count: 2, files: "jump_00.wav  land_00.wav", desc: "起跳1个 + 落地1个", loop: false },
+  { cat: "2_foley", sub: "footstep_water", name: "脚步_水面&浅滩·走路变体池", nameEn: "Footstep Water - Walk", count: 4, files: "walk_00~03.wav", desc: "4个水深级别变体", loop: false },
+  { cat: "2_foley", sub: "footstep_water", name: "脚步_水面&浅滩·跑步变体池", nameEn: "Footstep Water - Run", count: 4, files: "run_00~03.wav", desc: "4个水深级别变体，水花节奏加快", loop: false },
+  { cat: "2_foley", sub: "footstep_wood", name: "脚步_木地板（新）·走路变体池", nameEn: "Footstep Wood (New) - Walk", count: 4, files: "new_walk_00~03.wav", desc: "4个随机变体，实木脆响", loop: false },
+  { cat: "2_foley", sub: "footstep_wood", name: "脚步_木地板（旧）·走路变体池", nameEn: "Footstep Wood (Old) - Walk", count: 4, files: "old_walk_00~03.wav", desc: "4个随机变体，吱呀老旧感", loop: false },
+  { cat: "2_foley", sub: "footstep_wood", name: "脚步_木地板·跑步变体池", nameEn: "Footstep Wood - Run", count: 4, files: "run_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_wood", name: "脚步_木地板·跳跃起跳+落地", nameEn: "Footstep Wood - Jump & Land", count: 2, files: "jump_00.wav  land_00.wav", desc: "起跳1个 + 重落地1个", loop: false },
+  { cat: "2_foley", sub: "footstep_stone", name: "脚步_石板&混凝土（干燥）·走跑", nameEn: "Footstep Stone (Dry) - Walk/Run", count: 4, files: "dry_walk_00~01.wav  dry_run_00~01.wav", desc: "走×2 + 跑×2", loop: false },
+  { cat: "2_foley", sub: "footstep_stone", name: "脚步_石板&混凝土（湿润）·走跑", nameEn: "Footstep Stone (Wet) - Walk/Run", count: 4, files: "wet_walk_00~01.wav  wet_run_00~01.wav", desc: "走×2 + 跑×2", loop: false },
+  { cat: "2_foley", sub: "footstep_stone", name: "脚步_石板·跳跃起跳+落地", nameEn: "Footstep Stone - Jump & Land", count: 2, files: "jump_00.wav  land_00.wav", desc: "起跳1个 + 落地1个", loop: false },
+  { cat: "2_foley", sub: "footstep_metal", name: "脚步_金属栅格·走路变体池", nameEn: "Footstep Metal Grid - Walk", count: 4, files: "grid_walk_00~03.wav", desc: "4个随机变体，空心共鸣", loop: false },
+  { cat: "2_foley", sub: "footstep_metal", name: "脚步_金属栅格·跑步变体池", nameEn: "Footstep Metal Grid - Run", count: 4, files: "grid_run_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_metal", name: "脚步_金属栅格·落地", nameEn: "Footstep Metal Grid - Land", count: 1, files: "grid_land_00.wav", desc: "1个，震动余韵明显", loop: false },
+  { cat: "2_foley", sub: "footstep_carpet", name: "脚步_软材质（地毯/草坪）·走跑", nameEn: "Footstep Carpet - Walk/Run", count: 4, files: "walk_00~01.wav  run_00~01.wav", desc: "走×2 + 跑×2，沉闷低频", loop: false },
+  { cat: "2_foley", sub: "footstep_carpet", name: "脚步_软材质·落地", nameEn: "Footstep Carpet - Land", count: 2, files: "land_thick_00.wav  land_thin_00.wav", desc: "厚地毯1个 + 薄地毯1个", loop: false },
+  { cat: "2_foley", sub: "footstep_snow", name: "脚步_雪地（新雪）·走路", nameEn: "Footstep Snow (Fresh) - Walk", count: 2, files: "fresh_walk_00~01.wav", desc: "2个随机变体，松软踩陷感", loop: false },
+  { cat: "2_foley", sub: "footstep_snow", name: "脚步_雪地（压实）·走路", nameEn: "Footstep Snow (Packed) - Walk", count: 2, files: "packed_walk_00~01.wav", desc: "2个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_snow", name: "脚步_雪地（粉雪）·走路", nameEn: "Footstep Snow (Powder) - Walk", count: 2, files: "powder_walk_00~01.wav", desc: "2个随机变体", loop: false },
+  { cat: "2_foley", sub: "footstep_sand", name: "脚步_沙地（细沙/粗沙/湿沙）·走路", nameEn: "Footstep Sand (Fine/Coarse/Wet)", count: 3, files: "fine_00.wav  coarse_00.wav  wet_00.wav", desc: "细沙/粗沙/湿沙 各1个", loop: false },
+  { cat: "2_foley", sub: "cloth", name: "衣物摩擦_棉质布料·走路节奏", nameEn: "Cloth Rustle - Cotton Walk", count: 2, files: "cotton_walk_00~01.wav", desc: "2个随机变体", loop: false },
+  { cat: "2_foley", sub: "cloth", name: "衣物摩擦_皮革材质·走路节奏", nameEn: "Cloth Rustle - Leather Walk", count: 2, files: "leather_walk_00~01.wav", desc: "2个随机变体", loop: false },
+  { cat: "2_foley", sub: "cloth", name: "衣物摩擦_金属盔甲·走路节奏", nameEn: "Cloth Rustle - Armor Walk", count: 2, files: "armor_walk_00~01.wav", desc: "2个随机变体，金属碰撞感", loop: false },
+  { cat: "2_foley", sub: "cloth", name: "衣物摩擦_三材质·跑步节奏各1", nameEn: "Cloth Rustle - All Materials Run", count: 3, files: "cotton_run_00.wav  leather_run_00.wav  armor_run_00.wav", desc: "棉/皮革/盔甲各1个", loop: false },
+  { cat: "2_foley", sub: "bag", name: "背包晃动_空包/半满/满载", nameEn: "Backpack Rattle - Empty/Half/Full", count: 3, files: "empty_00.wav  half_00.wav  full_00.wav", desc: "3个重量级别", loop: false },
+  { cat: "2_foley", sub: "vault", name: "翻越障碍_攀爬扒住（4材质）", nameEn: "Vault Grab - 4 Materials", count: 4, files: "grab_wood_00.wav  grab_metal_00.wav  grab_concrete_00.wav  grab_plant_00.wav", desc: "木质/金属/混凝土/植物", loop: false },
+  { cat: "2_foley", sub: "vault", name: "翻越障碍_翻越过杆", nameEn: "Vault Over - Blend", count: 3, files: "over_00~02.wav", desc: "3个变体", loop: false },
+  { cat: "2_foley", sub: "crouch", name: "蹲伏·起身_战术快速", nameEn: "Crouch - Tactical Fast", count: 1, files: "fast_00.wav", desc: "1个，快速动作感", loop: false },
+  { cat: "2_foley", sub: "crouch", name: "蹲伏·起身_潜行缓慢", nameEn: "Crouch - Stealth Slow", count: 1, files: "slow_00.wav", desc: "1个，极轻微", loop: false },
+  { cat: "2_foley", sub: "hit", name: "受击反应_轻击·变体池", nameEn: "Body Hit - Light Impact", count: 4, files: "light_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "hit", name: "受击反应_重击弹飞·变体池", nameEn: "Body Hit - Heavy Knockback", count: 4, files: "heavy_00~03.wav", desc: "4个随机变体", loop: false },
+  { cat: "2_foley", sub: "deathfall", name: "死亡倒地_土地", nameEn: "Death Fall - Dirt", count: 1, files: "dirt_00.wav", desc: "沉重落地", loop: false },
+  { cat: "2_foley", sub: "deathfall", name: "死亡倒地_草地", nameEn: "Death Fall - Grass", count: 1, files: "grass_00.wav", desc: "", loop: false },
+  { cat: "2_foley", sub: "deathfall", name: "死亡倒地_石板", nameEn: "Death Fall - Stone", count: 1, files: "stone_00.wav", desc: "清脆撞击", loop: false },
+  { cat: "2_foley", sub: "deathfall", name: "死亡倒地_金属", nameEn: "Death Fall - Metal", count: 1, files: "metal_00.wav", desc: "金属共鸣余音", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_挥空_轻型武器·变体池", nameEn: "Melee Swing - Light Weapon", count: 4, files: "swing_light_00~03.wav", desc: "4变体，匕首/短剑等", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_挥空_重型武器·变体池", nameEn: "Melee Swing - Heavy Weapon", count: 4, files: "swing_heavy_00~03.wav", desc: "4变体，大剑/锤子等", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_命中_肉体（轻伤）·变体池", nameEn: "Melee Hit - Flesh Light", count: 4, files: "hit_flesh_light_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_命中_肉体（重伤）·变体池", nameEn: "Melee Hit - Flesh Heavy", count: 4, files: "hit_flesh_heavy_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_命中_金属盔甲·变体池", nameEn: "Melee Hit - Metal Armor", count: 4, files: "hit_armor_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "melee", name: "近战_格挡_金属碰撞·变体池", nameEn: "Melee Parry - Metal Clash", count: 4, files: "parry_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_弓弩_拉弦蓄力（弱/中/强）", nameEn: "Bow Draw - Weak/Mid/Strong", count: 3, files: "bow_draw_weak_00.wav  bow_draw_mid_00.wav  bow_draw_strong_00.wav", desc: "3种力度", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_弓弩_射出破空·变体池", nameEn: "Bow Release - Arrow Fly", count: 4, files: "bow_release_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_枪械_步枪射击·变体池", nameEn: "Rifle Shot", count: 4, files: "rifle_00~03.wav", desc: "4变体", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_枪械_手枪射击·变体池", nameEn: "Pistol Shot", count: 3, files: "pistol_00~02.wav", desc: "3变体", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_枪械_换弹夹", nameEn: "Gun Reload - Magazine", count: 2, files: "reload_out_00.wav  reload_in_00.wav", desc: "拔出1个 + 插入1个", loop: false },
+  { cat: "3_combat", sub: "range", name: "远程_枪械_枪栓拉动·变体池", nameEn: "Gun Bolt Action", count: 2, files: "bolt_00~01.wav", desc: "2变体", loop: false },
+  { cat: "3_combat", sub: "explosion", name: "爆炸_手雷_近距离", nameEn: "Explosion Grenade - Near", count: 1, files: "grenade_near_00.wav", desc: "冲击波+碎片", loop: false },
+  { cat: "3_combat", sub: "explosion", name: "爆炸_手雷_中距离", nameEn: "Explosion Grenade - Mid", count: 1, files: "grenade_mid_00.wav", desc: "轰鸣+余震", loop: false },
+  { cat: "3_combat", sub: "explosion", name: "爆炸_手雷_远距离", nameEn: "Explosion Grenade - Far", count: 1, files: "grenade_far_00.wav", desc: "低沉轰隆声", loop: false },
+  { cat: "3_combat", sub: "explosion", name: "爆炸_炸药桶_大型", nameEn: "Barrel Explosion - Large", count: 1, files: "barrel_large_00.wav", desc: "", loop: false },
+  { cat: "3_combat", sub: "explosion", name: "爆炸_炸药桶_小型", nameEn: "Barrel Explosion - Small", count: 1, files: "barrel_small_00.wav", desc: "", loop: false },
+  { cat: "3_combat", sub: "spell", name: "法术_火焰球（弱/中/强）", nameEn: "Spell - Fireball", count: 3, files: "fireball_weak_00.wav  fireball_mid_00.wav  fireball_strong_00.wav", desc: "3种威力", loop: false },
+  { cat: "3_combat", sub: "spell", name: "法术_冰锥投射（弱/中/强）", nameEn: "Spell - Ice Shard", count: 3, files: "icicle_weak_00.wav  icicle_mid_00.wav  icicle_strong_00.wav", desc: "3种威力", loop: false },
+  { cat: "3_combat", sub: "spell", name: "法术_闪电链（弱/中/强）", nameEn: "Spell - Lightning Chain", count: 3, files: "lightning_weak_00.wav  lightning_mid_00.wav  lightning_strong_00.wav", desc: "3种强度", loop: false },
+  { cat: "3_combat", sub: "spell", name: "法术_治愈光效·变体池", nameEn: "Spell - Heal", count: 3, files: "heal_00~02.wav", desc: "3变体", loop: false },
+  { cat: "3_combat", sub: "boss", name: "暴击_血条大损_变体池", nameEn: "Critical Hit - Heavy Damage", count: 3, files: "crit_heavy_00~02.wav", desc: "3变体", loop: false },
+  { cat: "4_ambient", sub: "city", name: "城市街道_白天繁华_小型城市", nameEn: "City Street - Day Small", count: 1, files: "street_day_small_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市街道_白天繁华_大型城市", nameEn: "City Street - Day Large", count: 1, files: "street_day_large_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市街道_夜晚寂静_小型城市", nameEn: "City Street - Night Small", count: 1, files: "street_night_small_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市街道_夜晚寂静_大型城市", nameEn: "City Street - Night Large", count: 1, files: "street_night_large_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市室内_地铁站台（繁忙）", nameEn: "Subway Station - Busy", count: 1, files: "subway_busy_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市室内_地铁站台（冷清）", nameEn: "Subway Station - Quiet", count: 1, files: "subway_quiet_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市室内_购物商场（人多）", nameEn: "Shopping Mall - Crowded", count: 1, files: "mall_crowded_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "city", name: "城市室内_购物商场（人少）", nameEn: "Shopping Mall - Empty", count: 1, files: "mall_empty_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_森林_白天鸟鸣（密林）", nameEn: "Forest - Day Birds Dense", count: 1, files: "forest_day_dense_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_森林_白天鸟鸣（疏林）", nameEn: "Forest - Day Birds Sparse", count: 1, files: "forest_day_sparse_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_森林_夜晚虫鸣（夏蝉）", nameEn: "Forest - Night Cicadas", count: 1, files: "forest_night_cicada_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_森林_夜晚虫鸣（秋虫）", nameEn: "Forest - Night Crickets", count: 1, files: "forest_night_cricket_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "cave", name: "地下空间_山洞_小型（滴水回响）", nameEn: "Cave - Small Dripping", count: 1, files: "cave_small_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "cave", name: "地下空间_山洞_大型（空旷）", nameEn: "Cave - Large Spacious", count: 1, files: "cave_large_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "cave", name: "地下空间_地下城_压迫感", nameEn: "Dungeon - Tense", count: 1, files: "dungeon_tense_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "cave", name: "地下空间_地下城_极度压迫", nameEn: "Dungeon - Extreme Tension", count: 1, files: "dungeon_extreme_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "weather", name: "天气_雨声_小雨（窗外远处）", nameEn: "Rain - Light Far", count: 1, files: "rain_light_far_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "weather", name: "天气_雨声_小雨（近窗临近）", nameEn: "Rain - Light Close", count: 1, files: "rain_light_close_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "weather", name: "天气_雨声_暴雨（街道）", nameEn: "Rain - Heavy Street", count: 1, files: "rain_heavy_street_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "weather", name: "天气_雨声_暴雨（室内远景）", nameEn: "Rain - Heavy Indoor", count: 1, files: "rain_heavy_indoor_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "weather", name: "天气_雷声_远雷滚鸣·变体池", nameEn: "Thunder - Distant Rolling", count: 3, files: "thunder_distant_00~02.wav", desc: "3变体", loop: false },
+  { cat: "4_ambient", sub: "weather", name: "天气_雷声_近雷直击·变体池", nameEn: "Thunder - Close Strike", count: 3, files: "thunder_close_00~02.wav", desc: "3变体", loop: false },
+  { cat: "4_ambient", sub: "nature", name: "自然_风声_山岭强风", nameEn: "Wind - Mountain Strong", count: 1, files: "wind_mountain_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_风声_平原弱风", nameEn: "Wind - Plain Gentle", count: 1, files: "wind_plain_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "4_ambient", sub: "nature", name: "自然_篝火_燃烧噼啪", nameEn: "Campfire - Crackling", count: 2, files: "campfire_large_loop_00.wav  campfire_small_loop_00.wav", desc: "大火堆+小火堆，无缝循环", loop: true },
+  { cat: "5_magic", sub: "element", name: "元素_水系·潮汐涌浪（弱/中/强）", nameEn: "Water Element - Tidal Wave", count: 3, files: "water_wave_weak_00.wav  water_wave_mid_00.wav  water_wave_strong_00.wav", desc: "3种威力", loop: false },
+  { cat: "5_magic", sub: "element", name: "元素_风系·龙卷聚集（弱/中/强）", nameEn: "Wind Element - Tornado", count: 3, files: "wind_tornado_weak_00.wav  wind_tornado_mid_00.wav  wind_tornado_strong_00.wav", desc: "3种强度", loop: false },
+  { cat: "5_magic", sub: "element", name: "元素_土系·地震裂开（弱/中/强）", nameEn: "Earth Element - Quake", count: 3, files: "earth_quake_weak_00.wav  earth_quake_mid_00.wav  earth_quake_strong_00.wav", desc: "3种规模", loop: false },
+  { cat: "5_magic", sub: "element", name: "元素_暗影·虚空爆破（弱/中/强）", nameEn: "Shadow Element - Void Blast", count: 3, files: "shadow_void_weak_00.wav  shadow_void_mid_00.wav  shadow_void_strong_00.wav", desc: "3种范围", loop: false },
+  { cat: "5_magic", sub: "energy", name: "能量_魔力充盈（细流/涌流/爆满）", nameEn: "Mana Charge - Trickle/Flow/Burst", count: 3, files: "mana_trickle_00.wav  mana_flow_00.wav  mana_burst_00.wav", desc: "3个程度变体", loop: false },
+  { cat: "5_magic", sub: "teleport", name: "传送·瞬移·量子跃迁", nameEn: "Teleport - Depart & Arrive", count: 2, files: "teleport_depart_00.wav  teleport_arrive_00.wav", desc: "出发+到达", loop: false },
+  { cat: "5_magic", sub: "timestop", name: "时停·时间冻结特效", nameEn: "Time Stop - Activate & Release", count: 2, files: "timestop_activate_00.wav  timestop_release_00.wav", desc: "激活+解除", loop: false },
+  { cat: "5_magic", sub: "curse", name: "诅咒_腐化·黑暗侵蚀（轻/中/重）", nameEn: "Curse - Corruption", count: 3, files: "corrupt_light_00.wav  corrupt_mid_00.wav  corrupt_heavy_00.wav", desc: "3个腐化程度", loop: false },
+  { cat: "5_magic", sub: "summon", name: "召唤_亡灵·骷髅觉醒", nameEn: "Summon - Undead Skeleton", count: 3, files: "undead_00~02.wav", desc: "3种类型", loop: false },
+  { cat: "5_magic", sub: "buff", name: "增益_战士狂暴·激活+持续循环", nameEn: "Buff - Berserk Activate + Loop", count: 2, files: "berserk_activate_00.wav  berserk_loop_00.wav", desc: "激活+循环", loop: true },
+  { cat: "5_magic", sub: "barrier", name: "结界_魔法护盾·展开+持续循环", nameEn: "Barrier - Shield Open + Loop", count: 2, files: "shield_open_00.wav  shield_loop_00.wav", desc: "展开+循环嗡鸣", loop: true },
+  { cat: "6_item", sub: "weapon", name: "武器_刀剑出鞘_钢剑", nameEn: "Unsheathe - Steel Sword", count: 1, files: "unsheathe_steel_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "weapon", name: "武器_刀剑出鞘_宽刃大剑", nameEn: "Unsheathe - Broadsword", count: 1, files: "unsheathe_broad_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "weapon", name: "武器_刀剑出鞘_短刃匕首", nameEn: "Unsheathe - Dagger", count: 1, files: "unsheathe_dagger_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "weapon", name: "武器_刀剑出鞘_异形武器", nameEn: "Unsheathe - Exotic Weapon", count: 1, files: "unsheathe_exotic_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "weapon", name: "武器_刀剑入鞘（对应4种）", nameEn: "Sheathe - 4 Types", count: 4, files: "sheathe_steel_00.wav  sheathe_broad_00.wav  sheathe_dagger_00.wav  sheathe_exotic_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "armor", name: "盔甲穿戴整理_皮革轻甲", nameEn: "Equip Armor - Leather", count: 1, files: "equip_leather_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "armor", name: "盔甲穿戴整理_锁子甲", nameEn: "Equip Armor - Chainmail", count: 1, files: "equip_chainmail_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "armor", name: "盔甲穿戴整理_板甲重甲", nameEn: "Equip Armor - Plate", count: 1, files: "equip_plate_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "armor", name: "盔甲穿戴整理_布衣", nameEn: "Equip Armor - Cloth", count: 1, files: "equip_cloth_00.wav", desc: "", loop: false },
+  { cat: "6_item", sub: "container", name: "背包&容器_开关_大/小背包/木箱/皮袋", nameEn: "Container Open - Bag/Box/Pouch", count: 4, files: "bag_large_open_00.wav  bag_small_open_00.wav  box_wood_open_00.wav  bag_leather_open_00.wav", desc: "4种容器", loop: false },
+  { cat: "6_item", sub: "potion", name: "药品_玻璃瓶_开瓶喝下（小/大瓶）", nameEn: "Potion - Open & Drink", count: 4, files: "small_open_00.wav  small_drink_00.wav  large_open_00.wav  large_drink_00.wav", desc: "开瓶+饮用", loop: false },
+  { cat: "6_item", sub: "food", name: "食物_咀嚼吞咽_脆质/软质/流质", nameEn: "Eat - Crispy/Soft/Liquid", count: 3, files: "eat_crispy_00.wav  eat_soft_00.wav  drink_00.wav", desc: "3种质感", loop: false },
+  { cat: "6_item", sub: "lock", name: "钥匙&锁_解锁（大/小/电子/密码）", nameEn: "Lock Unlock - Large/Small/Electronic/Combination", count: 4, files: "large_unlock_00.wav  small_unlock_00.wav  electronic_unlock_00.wav  combination_unlock_00.wav", desc: "4种锁", loop: false },
+  { cat: "6_item", sub: "book", name: "书籍&纸张_翻阅（羊皮纸/普通纸/硬壳书）", nameEn: "Book Flip - Parchment/Paper/Hardcover", count: 3, files: "parchment_flip_00.wav  paper_flip_00.wav  hardcover_open_00.wav", desc: "3种材质", loop: false },
+  { cat: "6_item", sub: "explosive", name: "炸弹&地雷_设置（引信/定时/地雷）", nameEn: "Explosive Setup - Pin/Timer/Mine", count: 3, files: "grenade_pin_00.wav  timer_set_00.wav  mine_arm_00.wav", desc: "3种设置", loop: false },
+  { cat: "7_vehicle", sub: "car", name: "汽车_发动机启动（小/大/电动）", nameEn: "Car Engine Start - Small/Large/Electric", count: 3, files: "engine_start_small_00.wav  engine_start_large_00.wav  engine_start_electric_00.wav", desc: "", loop: false },
+  { cat: "7_vehicle", sub: "car", name: "汽车_行驶循环（城市/高速/越野）", nameEn: "Car Drive Loop - City/Highway/Offroad", count: 3, files: "drive_city_loop_00.wav  drive_highway_loop_00.wav  drive_offroad_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "7_vehicle", sub: "car", name: "汽车_刹车急停（干燥/湿滑/砾石）", nameEn: "Car Brake - Dry/Wet/Gravel", count: 3, files: "brake_dry_00.wav  brake_wet_00.wav  brake_gravel_00.wav", desc: "", loop: false },
+  { cat: "7_vehicle", sub: "car", name: "汽车_车门开关（轿车/越野车）", nameEn: "Car Door - Sedan/SUV", count: 4, files: "door_sedan_open_00.wav  door_sedan_close_00.wav  door_suv_open_00.wav  door_suv_close_00.wav", desc: "", loop: false },
+  { cat: "7_vehicle", sub: "moto", name: "摩托车_引擎启动+加速轰鸣", nameEn: "Motorcycle - Start & Acceleration", count: 4, files: "engine_start_small_00.wav  engine_start_large_00.wav  accel_small_loop_00.wav  accel_large_loop_00.wav", desc: "", loop: true },
+  { cat: "7_vehicle", sub: "heli", name: "直升机_螺旋桨旋转（军用/民用）", nameEn: "Helicopter Rotor - Military/Civilian", count: 2, files: "rotor_military_loop_00.wav  rotor_civilian_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "7_vehicle", sub: "plane", name: "飞机_喷气引擎飞过（客机/战机）", nameEn: "Jet Flyby - Airliner/Fighter", count: 2, files: "flyby_airliner_00.wav  flyby_fighter_00.wav", desc: "多普勒效果", loop: false },
+  { cat: "7_vehicle", sub: "boat", name: "船只_小艇发动机+行驶+划桨", nameEn: "Boat - Engine/Drive/Paddle", count: 5, files: "engine_start_00.wav  drive_loop_00.wav  paddle_00~02.wav", desc: "", loop: true },
+  { cat: "7_vehicle", sub: "tank", name: "坦克_履带滚动循环+转向", nameEn: "Tank Tracks - Roll & Turn", count: 2, files: "tracks_loop_00.wav  tracks_turn_00.wav", desc: "", loop: true },
+  { cat: "7_vehicle", sub: "mech", name: "机械装甲_步行震动（3种重量）", nameEn: "Mech Footstep - Light/Mid/Heavy", count: 3, files: "footstep_light_00.wav  footstep_mid_00.wav  footstep_heavy_00.wav", desc: "", loop: false },
+  { cat: "8_disaster", sub: "earthquake", name: "地震_轻度+强烈震动循环", nameEn: "Earthquake - Light & Heavy Loop", count: 4, files: "light_loop_00~01.wav  heavy_loop_00~01.wav", desc: "无缝循环", loop: true },
+  { cat: "8_disaster", sub: "rockslide", name: "山崩泥石流（小/大规模）", nameEn: "Rockslide - Small/Large", count: 2, files: "small_00.wav  large_00.wav", desc: "", loop: false },
+  { cat: "8_disaster", sub: "tsunami", name: "海啸（远/近）", nameEn: "Tsunami - Distant/Impact", count: 2, files: "distant_00.wav  impact_00.wav", desc: "", loop: false },
+  { cat: "8_disaster", sub: "volcano", name: "火山_熔岩涌动循环（远/近景）", nameEn: "Volcano Lava Loop - Far/Close", count: 2, files: "lava_loop_00.wav  lava_close_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "8_disaster", sub: "tornado", name: "龙卷风（外围/中心）循环", nameEn: "Tornado Loop - Outer/Core", count: 2, files: "outer_loop_00.wav  core_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "8_disaster", sub: "sandstorm", name: "沙尘暴（弱/强）循环", nameEn: "Sandstorm Loop - Weak/Strong", count: 2, files: "weak_loop_00.wav  strong_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "8_disaster", sub: "blizzard", name: "暴风雪（室外/室内）循环", nameEn: "Blizzard Loop - Outdoor/Indoor", count: 2, files: "outdoor_loop_00.wav  indoor_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "9_building", sub: "door", name: "门_石门/木门/铁栅栏（开/关/锁）", nameEn: "Door - Stone/Wood/Gate (Open/Close/Lock)", count: 9, files: "stone_open~close~lock  wood_open~close~lock_hit  gate_open~close~lock", desc: "3种门×3动作", loop: false },
+  { cat: "9_building", sub: "elevator", name: "电梯_现代（开/关/到达）", nameEn: "Elevator - Open/Close/Arrive", count: 3, files: "open_00.wav  close_00.wav  arrive_00.wav", desc: "", loop: false },
+  { cat: "9_building", sub: "trap", name: "陷阱_地刺（触发/弹出/缩回）+锯片", nameEn: "Trap - Spike & Saw", count: 5, files: "spike_trigger~out~retract  saw_start~loop", desc: "", loop: true },
+  { cat: "9_building", sub: "lever", name: "机关_拉杆（拉/推/卡位）", nameEn: "Lever - Pull/Push/Click", count: 3, files: "pull_00.wav  push_00.wav  click_00.wav", desc: "", loop: false },
+  { cat: "9_building", sub: "gear", name: "机关_齿轮咬合（小/中/大）循环", nameEn: "Gear Mesh Loop - Small/Medium/Large", count: 3, files: "small_loop_00.wav  medium_loop_00.wav  large_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "9_building", sub: "collapse", name: "建筑倒塌（小/中/大）", nameEn: "Building Collapse - S/M/L", count: 3, files: "small_00.wav  medium_00.wav  large_00.wav", desc: "", loop: false },
+  { cat: "9_building", sub: "glass", name: "玻璃碎裂（小窗/大窗/钢化/水晶）", nameEn: "Glass Break - Small/Large/Tempered/Crystal", count: 4, files: "break_small~large~tempered~crystal", desc: "", loop: false },
+  { cat: "10_cyber", sub: "keyboard", name: "终端_键盘打字·变体池", nameEn: "Terminal Typing", count: 4, files: "type_00~03.wav", desc: "4种风格", loop: false },
+  { cat: "10_cyber", sub: "robot", name: "机器人_关节液压（走/转/挥/蹲）+启动/关机", nameEn: "Robot - Joints & Power", count: 7, files: "joint_walk~head~arm~crouch  startup~shutdown", desc: "", loop: false },
+  { cat: "10_cyber", sub: "scan", name: "扫描（水平/纵向/360°）", nameEn: "Scan - Horizontal/Vertical/360", count: 3, files: "horizontal_00.wav  vertical_00.wav  scan360_00.wav", desc: "", loop: false },
+  { cat: "10_cyber", sub: "shield", name: "能量护盾_激活（扩散/球型）+碎裂", nameEn: "Energy Shield - Activate & Break", count: 4, files: "activate_spread~sphere  crack~shatter", desc: "", loop: false },
+  { cat: "10_cyber", sub: "hack", name: "系统入侵_尝试循环+失败", nameEn: "Hacking - Attempt Loop & Fail", count: 2, files: "attempt_loop_00.wav  fail_00.wav", desc: "", loop: true },
+  { cat: "10_cyber", sub: "emp", name: "EMP_电磁脉冲爆炸（小/大范围）", nameEn: "EMP Blast - Small/Large", count: 2, files: "emp_small_00.wav  emp_large_00.wav", desc: "", loop: false },
+  { cat: "10_cyber", sub: "hologram", name: "全息投影_展开+收起", nameEn: "Hologram - Open/Close", count: 2, files: "open_00.wav  close_00.wav", desc: "", loop: false },
+  { cat: "10_cyber", sub: "city_loop", name: "赛博城市_远景嗡鸣（繁华/工业区）", nameEn: "Cyber City Ambience - Busy/Industrial", count: 2, files: "busy_loop_00.wav  industrial_loop_00.wav", desc: "无缝循环", loop: true },
+  { cat: "11_stinger", sub: "victory", name: "胜利（小/中/大型）", nameEn: "Victory Stinger - S/M/L", count: 3, files: "small.wav  medium.wav  epic.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "fail", name: "失败（遗憾/惨败）", nameEn: "Fail Stinger - Soft/Epic", count: 2, files: "soft.wav  epic.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "countdown", name: "倒计时_最后10秒警示", nameEn: "Countdown Warning", count: 1, files: "warning.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "mission", name: "任务开始_出发号令", nameEn: "Mission Start", count: 1, files: "start.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "levelup", name: "升级_等级提升", nameEn: "Level Up", count: 1, files: "levelup.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "combo", name: "连击达成（×5/×10/×20）", nameEn: "Combo Stinger - x5/x10/x20", count: 3, files: "x5.wav  x10.wav  x20.wav", desc: "", loop: false },
+  { cat: "11_stinger", sub: "loot", name: "稀有掉落_史诗/传说品质", nameEn: "Rare Loot - Epic/Legendary", count: 2, files: "epic.wav  legendary.wav", desc: "", loop: false },
+  { cat: "12_sports", sub: "basketball", name: "篮球（运球木地板/水泥/投篮/急停）", nameEn: "Basketball - Dribble/Shoot/Stop", count: 8, files: "dribble_wood~cement  backboard  stop_00~02", desc: "", loop: false },
+  { cat: "12_sports", sub: "soccer", name: "足球（射门/传球/入网）", nameEn: "Soccer - Kick/Pass/Goal", count: 8, files: "kick_power~curve~weak  header  pass_short~long  lob  goal_light", desc: "", loop: false },
+  { cat: "12_sports", sub: "billiards", name: "台球（击球/靠库/进袋）", nameEn: "Billiards - Hit/Cushion/Pocket", count: 3, files: "cue_hit_00.wav  cushion_00.wav  pocket_00.wav", desc: "", loop: false },
+  { cat: "12_sports", sub: "pingpong", name: "乒乓球（正手/反手/扣杀）", nameEn: "Ping Pong - Forehand/Backhand/Smash", count: 3, files: "forehand_00.wav  backhand_00.wav  smash_00.wav", desc: "", loop: false },
+  { cat: "12_sports", sub: "tennis", name: "网球（底线/截击/发球）", nameEn: "Tennis - Baseline/Volley/Serve", count: 3, files: "baseline_00.wav  volley_00.wav  serve_00.wav", desc: "", loop: false },
+  { cat: "12_sports", sub: "gym", name: "健身（杠铃落地/器械复位）", nameEn: "Gym - Barbell Drop/Machine Reset", count: 2, files: "barbell_drop_00.wav  machine_reset_00.wav", desc: "", loop: false },
+  { cat: "12_sports", sub: "swim", name: "游泳（跳水入水/翻转蹬壁）", nameEn: "Swimming - Dive Entry/Flip Turn", count: 2, files: "dive_entry_00.wav  flip_turn_00.wav", desc: "", loop: false },
+  { cat: "13_creature", sub: "dog", name: "狗_吠叫（小型犬/大型犬）变体池", nameEn: "Dog Bark - Small/Large", count: 8, files: "bark_small_00~03.wav  bark_large_00~03.wav", desc: "各4变体", loop: false },
+  { cat: "13_creature", sub: "cat", name: "猫_喵叫（4种情绪）", nameEn: "Cat Meow - 4 Emotions", count: 4, files: "meow_friendly~threat~distress~content", desc: "", loop: false },
+  { cat: "13_creature", sub: "horse", name: "马_嘶鸣（4种情绪）+蹄声（4地面）", nameEn: "Horse - Neigh & Gallop", count: 8, files: "neigh_excited~fear~angry~calm  gallop_hard~mud~grass~stone", desc: "", loop: false },
+  { cat: "13_creature", sub: "bird", name: "鸟_乌鸦鸣叫+猛禽鹰", nameEn: "Bird - Crow & Eagle", count: 6, files: "crow_00~02  eagle_circle~dive~catch", desc: "", loop: false },
+  { cat: "13_creature", sub: "dragon", name: "龙_咆哮变体池+翅膀扇动", nameEn: "Dragon - Roar & Wings", count: 7, files: "roar_00~03  wing_hover~dive~fly", desc: "", loop: false },
+  { cat: "13_creature", sub: "zombie", name: "丧尸_呻吟·变体池", nameEn: "Zombie Moan", count: 4, files: "moan_00~03.wav", desc: "4变体", loop: false },
+  { cat: "13_creature", sub: "swarm", name: "虫族/兽族_群体嘶鸣", nameEn: "Swarm Screech", count: 3, files: "screech_00~02.wav", desc: "3种紧张度", loop: false },
+  { cat: "13_creature", sub: "giant", name: "巨型生物_步伐震动（3材质）", nameEn: "Giant Footstep - 3 Surfaces", count: 3, files: "footstep_dirt~stone~metal", desc: "", loop: false },
+  { cat: "14_casual", sub: "match", name: "消除_炸弹（小/中/大范围）", nameEn: "Match-3 Bomb - S/M/L", count: 3, files: "bomb_small~medium~large", desc: "", loop: false },
+  { cat: "14_casual", sub: "slide", name: "滑动拼图_方块移动", nameEn: "Slide Puzzle - Block Move", count: 3, files: "move_00~02.wav", desc: "3变体", loop: false },
+  { cat: "14_casual", sub: "code", name: "密码输入_正确/错误", nameEn: "Password - Correct/Wrong", count: 4, files: "correct_00~01  wrong_00~01", desc: "", loop: false },
+  { cat: "14_casual", sub: "gear", name: "齿轮机关_旋转到位（小/中/大）", nameEn: "Gear Puzzle - Click S/M/L", count: 3, files: "small~medium~large_click", desc: "", loop: false },
+  { cat: "14_casual", sub: "chest", name: "宝箱开启_普通品质", nameEn: "Treasure Chest Open", count: 1, files: "common_00.wav", desc: "", loop: false },
+  { cat: "14_casual", sub: "fish", name: "捕鱼_鱼线抛出+落水", nameEn: "Fishing - Cast & Splash", count: 2, files: "cast_00.wav  splash_00.wav", desc: "", loop: false },
+  { cat: "14_casual", sub: "pinball", name: "弹球_撞板反弹·变体池", nameEn: "Pinball Bounce", count: 4, files: "bounce_00~03.wav", desc: "4变体", loop: false },
+  { cat: "14_casual", sub: "card", name: "卡牌_抽牌+出牌", nameEn: "Card - Draw & Play", count: 4, files: "draw_00~01  play_00~01", desc: "", loop: false },
+  { cat: "15_narrative", sub: "flashback", name: "闪回_记忆片段（模拟/数字降质）", nameEn: "Flashback - Analog/Digital Degrade", count: 2, files: "analog_00.wav  digital_00.wav", desc: "", loop: false },
+  { cat: "15_narrative", sub: "letter", name: "信件/书信_展开阅读", nameEn: "Letter Unfold", count: 2, files: "parchment_00.wav  paper_00.wav", desc: "", loop: false },
+  { cat: "15_narrative", sub: "anomaly", name: "神秘事件_异变征兆（渐进3级）", nameEn: "Anomaly - Subtle/Obvious/Burst", count: 3, files: "subtle_00.wav  obvious_00.wav  burst_00.wav", desc: "叙事渐进感", loop: false },
+  { cat: "16_farm", sub: "build", name: "建筑_搭建（木条/木板/横梁/砖/石/混凝土）", nameEn: "Building - Wood & Stone", count: 6, files: "wood_plank~board~beam  brick~stone~concrete", desc: "", loop: false },
+  { cat: "16_farm", sub: "demolish", name: "拆除_建筑拆毁（小/中/大）", nameEn: "Demolish - S/M/L", count: 3, files: "small~medium~large", desc: "", loop: false },
+  { cat: "16_farm", sub: "plant", name: "种植_播种+浇水", nameEn: "Plant - Seed & Water", count: 4, files: "seed_00~01  water_light~heavy", desc: "", loop: false },
+  { cat: "16_farm", sub: "harvest", name: "收获_作物采摘（4种质感）", nameEn: "Harvest - 4 Textures", count: 4, files: "hard~soft~root~fruit", desc: "", loop: false },
+  { cat: "16_farm", sub: "mine", name: "矿石开采（岩石/铁/金/宝石）", nameEn: "Mining - Rock/Iron/Gold/Gem", count: 4, files: "rock~iron~gold~gem", desc: "", loop: false },
+  { cat: "17_era", sub: "medieval", name: "中世纪_铁匠+投石车+骑士行走", nameEn: "Medieval - Blacksmith/Catapult/Knight", count: 10, files: "anvil_light~mid~heavy~final  catapult_wind~fire~fly  knight_stone~grass~mud~wood", desc: "", loop: false },
+  { cat: "17_era", sub: "steampunk", name: "蒸汽朋克_蒸汽机+泄压+飞轮", nameEn: "Steampunk - Engine/Steam/Flywheel", count: 8, files: "engine_high~piston_loop  steam_small~medium~blast  flywheel_slow~fast_loop", desc: "", loop: true },
+  { cat: "17_era", sub: "pirate", name: "大航海_帆船+大炮", nameEn: "Pirate - Ship & Cannon", count: 4, files: "ship_calm~storm_loop  cannon_load~fire", desc: "", loop: true },
+  { cat: "17_era", sub: "ww2", name: "二战_无线电+行进+装备碰撞", nameEn: "WW2 - Radio/March/Gear", count: 9, files: "radio_static_loop~connect  march_stone~mud~grass~wood  gear_rattle_small~medium~large", desc: "", loop: true },
+  { cat: "17_era", sub: "modern", name: "现代都市_地铁报站+便利店+贩卖机", nameEn: "Modern City - Subway/Store/Vending", count: 6, files: "subway_cn~en  doorbell_crisp~tech  vending_fall~door", desc: "", loop: false },
+  { cat: "18_board", sub: "chess", name: "棋子落子（木质4力度+石质4力度+提/吃子）", nameEn: "Chess - Place/Pickup/Capture", count: 11, files: "place_wood_light~normal~heavy~slap  place_stone_00~03  pickup  capture_chain~mass", desc: "", loop: false },
+  { cat: "18_board", sub: "poker", name: "扑克（洗牌3种+发牌3速+出牌4力度+翻牌3手法）", nameEn: "Poker - Shuffle/Deal/Play/Reveal", count: 13, files: "shuffle_bridge~cut~push  deal_slow~normal~fast  play_00~03  reveal_slow~fast~all", desc: "", loop: false },
+  { cat: "18_board", sub: "dice", name: "骰子（摇/投/停定）", nameEn: "Dice - Shake/Throw/Settle", count: 4, files: "shake  throw  settle_00~01", desc: "", loop: false },
+  { cat: "18_board", sub: "chips", name: "筹码推入（少/中/全押）", nameEn: "Chips Push - Small/Medium/All-in", count: 3, files: "push_small~medium~allin", desc: "", loop: false },
+  { cat: "18_board", sub: "result", name: "认输（翻棋/放牌）", nameEn: "Resign - Flip/Fold", count: 2, files: "resign_flip~fold", desc: "", loop: false },
+  { cat: "18_board", sub: "clock", name: "棋钟（按下/超时警报）", nameEn: "Chess Clock - Press/Timeout", count: 2, files: "press_00.wav  timeout_00.wav", desc: "", loop: false },
+  { cat: "19_stg", sub: "engine", name: "飞船引擎循环（小/中/Boss）", nameEn: "Ship Engine Loop - S/M/Boss", count: 3, files: "small~medium~boss_loop", desc: "无缝循环", loop: true },
+  { cat: "19_stg", sub: "ship", name: "飞船_冲刺（短/长）+警报+坠毁", nameEn: "Ship - Dash/Alarm/Crash", count: 4, files: "dash_short~long  alarm_loop  crash", desc: "", loop: true },
+  { cat: "19_stg", sub: "weapon", name: "武器（弹射3变体+激光3级+散射弹）", nameEn: "STG Weapons - Bullet/Laser/Shotgun", count: 7, files: "bullet_00~02  laser_thin~medium~heavy  shotgun", desc: "", loop: false },
+  { cat: "19_stg", sub: "hit", name: "受击_敌机金属·变体池", nameEn: "Enemy Hit - Metal", count: 3, files: "enemy_00~02.wav", desc: "", loop: false },
+  { cat: "19_stg", sub: "explosion", name: "敌机爆炸（小/中/大型机）", nameEn: "Enemy Explosion - S/M/L", count: 3, files: "small~medium~large", desc: "", loop: false },
+  { cat: "19_stg", sub: "bomb", name: "清屏炸弹（蓄力/爆发/余震）", nameEn: "Screen-Clear Bomb", count: 3, files: "charge~blast~aftershock", desc: "", loop: false },
+  { cat: "19_stg", sub: "score", name: "积分得分_普通", nameEn: "Score - Normal", count: 1, files: "normal_00.wav", desc: "", loop: false },
+  { cat: "20_rpg", sub: "capture", name: "捕捉（投掷/锁定循环/失败+道具2种）", nameEn: "Capture - Throw/Lock/Fail/Items", count: 5, files: "throw  lock_loop  fail  item_00~01", desc: "", loop: true },
+  { cat: "20_rpg", sub: "evolve", name: "进化（光芒聚集/爆发变身）", nameEn: "Evolution - Gather/Burst", count: 2, files: "gather_00.wav  burst_00.wav", desc: "", loop: false },
+  { cat: "20_rpg", sub: "turn", name: "回合制（确认/取消）", nameEn: "Turn-based - Confirm/Cancel", count: 2, files: "confirm_00.wav  cancel_00.wav", desc: "", loop: false },
+  { cat: "20_rpg", sub: "status", name: "状态异常（中毒/灼烧/麻痹）循环", nameEn: "Status Effect Loop - Poison/Burn/Stun", count: 3, files: "poison~burn~stun_loop", desc: "无缝循环", loop: true },
+  { cat: "20_rpg", sub: "exp", name: "经验值_滴答累积", nameEn: "EXP Tick", count: 1, files: "tick_00.wav", desc: "", loop: false },
+  { cat: "20_rpg", sub: "hatch", name: "孵化（震动/裂开）+喂食", nameEn: "Hatch - Shake/Crack + Feed", count: 4, files: "shake  crack  feed_00~01", desc: "", loop: false },
+  { cat: "21_rhythm", sub: "judge", name: "判定（PERFECT/GREAT/GOOD/MISS 各2种）", nameEn: "Judge - Perfect/Great/Good/Miss", count: 8, files: "perfect~great~good~miss_00~01", desc: "", loop: false },
+  { cat: "21_rhythm", sub: "drum", name: "鼓面（正面/边缘 各4力度）", nameEn: "Drum - Face/Rim 4 Dynamics", count: 8, files: "face_00~03  rim_00~03", desc: "", loop: false },
+  { cat: "21_rhythm", sub: "slide", name: "滑条（短/中/长滑）", nameEn: "Slide - Short/Medium/Long", count: 3, files: "short~medium~long", desc: "", loop: false },
+  { cat: "21_rhythm", sub: "break", name: "连击断开提示", nameEn: "Combo Break", count: 2, files: "break_00~01.wav", desc: "", loop: false },
+  { cat: "22_tower", sub: "build", name: "防御塔（出售/被摧毁）", nameEn: "Tower - Sell/Destroy", count: 2, files: "sell_00.wav  destroy_00.wav", desc: "", loop: false },
+  { cat: "22_tower", sub: "attack", name: "塔攻击（弓箭/炮击/冰冻/魔法塔）", nameEn: "Tower Attack - Arrow/Cannon/Ice/Magic", count: 8, files: "arrow_00~02  cannon_near~mid~far  ice_freeze~thaw  magic_beam_loop~hit", desc: "", loop: true },
+  { cat: "22_tower", sub: "deploy", name: "单位部署（小型3种/大型3种）", nameEn: "Unit Deploy - Small/Large", count: 6, files: "small_00~02  large_00~02", desc: "", loop: false },
+  { cat: "22_tower", sub: "wave", name: "基地受击", nameEn: "Base Hit", count: 1, files: "base_hit_00.wav", desc: "", loop: false },
+  { cat: "22_tower", sub: "energy", name: "能量蓄积循环+满载提示", nameEn: "Energy Loop + Full", count: 2, files: "energy_loop~full", desc: "", loop: true },
+  { cat: "22_tower", sub: "skill", name: "战略技能（陨石/闪电/援军）", nameEn: "Strategic Skill - Meteor/Lightning/Reinforcement", count: 3, files: "meteor~lightning~reinforcement", desc: "", loop: false },
+  { cat: "23_rogue", sub: "room", name: "房间门开启（战斗房/精英房）", nameEn: "Room Door - Combat/Elite", count: 2, files: "combat_00.wav  elite_00.wav", desc: "", loop: false },
+  { cat: "23_rogue", sub: "curse", name: "诅咒附加（轻/中/重）+持续循环", nameEn: "Curse - Light/Medium/Heavy + Loop", count: 4, files: "light~medium~heavy  curse_loop", desc: "", loop: true },
+  { cat: "23_rogue", sub: "death", name: "永久死亡（普通/Boss/意外）", nameEn: "Permadeath - Normal/Boss/Accident", count: 3, files: "normal~boss~accident", desc: "", loop: false },
+  { cat: "24_platform", sub: "jump", name: "二段跳（轻/重/魔法）+蹬墙跳", nameEn: "Double Jump & Wall Jump", count: 6, files: "doublejump_light~heavy~magic  walljump_slide_loop~launch_00~01", desc: "", loop: true },
+  { cat: "24_platform", sub: "dash", name: "冲刺（地面左右/向上/空中短/全力）", nameEn: "Dash - Ground/Air", count: 5, files: "ground_00~01  ground_up  air_short~full", desc: "", loop: false },
+  { cat: "24_platform", sub: "grapple", name: "抓钩（射出/锁定/荡绳循环）", nameEn: "Grapple - Launch/Hook/Swing", count: 3, files: "launch~hook  swing_loop", desc: "", loop: true },
+  { cat: "24_platform", sub: "platform", name: "移动平台（水平/升降循环+加速段）", nameEn: "Moving Platform - H/V Loop + Accel", count: 3, files: "h_loop~v_loop  accel", desc: "", loop: true },
+  { cat: "24_platform", sub: "death", name: "死亡（即死触碰/高空下坠3级）", nameEn: "Death - Insta Kill / Fall 3 Levels", count: 4, files: "insta_kill  fall_light~medium~fast", desc: "", loop: false },
+  { cat: "24_platform", sub: "invincible", name: "无敌状态（激活循环+结束）", nameEn: "Invincible - Loop + End", count: 2, files: "invincible_loop~end", desc: "", loop: true },
+  { cat: "25_sim", sub: "customer", name: "顾客（入店门铃3变体/满意/不满/愤怒离店）", nameEn: "Customer - Enter/Happy/Unhappy/Angry", count: 6, files: "enter_00~02  happy~unhappy~angry", desc: "", loop: false },
+  { cat: "25_sim", sub: "order", name: "订单（接单2种/超时失败2种）", nameEn: "Order - Accept/Timeout", count: 4, files: "accept_00~01  timeout_soft~severe", desc: "", loop: false },
+  { cat: "25_sim", sub: "day", name: "昼夜过渡_深夜转换", nameEn: "Day-Night Transition", count: 1, files: "midnight_00.wav", desc: "", loop: false },
+  { cat: "25_sim", sub: "staff", name: "雇员解雇", nameEn: "Staff Fired", count: 1, files: "fire_00.wav", desc: "", loop: false },
+  { cat: "26_avg", sub: "typewriter", name: "对话打字机音（机械/钢笔/数字 3种风格）", nameEn: "Typewriter - Mechanical/Pen/Digital", count: 3, files: "mechanical~pen~digital", desc: "", loop: false },
+  { cat: "26_avg", sub: "dialogue", name: "对话（快进跳过/章节跳过）", nameEn: "Dialogue - Skip/Chapter Skip", count: 2, files: "skip~chapter_skip", desc: "", loop: false },
+  { cat: "26_avg", sub: "cg", name: "立绘退场_急速退场", nameEn: "CG Character Exit", count: 1, files: "exit_00.wav", desc: "", loop: false },
+  { cat: "26_avg", sub: "choice", name: "选项（展开/善良确认/黑暗确认）", nameEn: "Choice - Open/Good/Dark", count: 3, files: "open_calm~good~dark", desc: "", loop: false },
+
+  // ===== 27_ui2 用户界面与交互 (34 files) =====
+  { cat: "27_ui2", sub: "common", name: "点击悬停", nameEn: "Click Hover", count: 1, files: "click_hover_00.wav", desc: "通用交互", loop: false },
+  { cat: "27_ui2", sub: "common", name: "确认", nameEn: "Confirm", count: 1, files: "confirm_00.wav", desc: "通用交互", loop: false },
+  { cat: "27_ui2", sub: "common", name: "取消", nameEn: "Cancel", count: 1, files: "cancel_00.wav", desc: "通用交互", loop: false },
+  { cat: "27_ui2", sub: "common", name: "报错", nameEn: "Error", count: 1, files: "error_00.wav", desc: "通用交互", loop: false },
+  { cat: "27_ui2", sub: "common", name: "弹窗开启", nameEn: "Popup Open", count: 1, files: "popup_open_00.wav", desc: "通用交互", loop: false },
+  { cat: "27_ui2", sub: "common", name: "弹窗关闭·变体池", nameEn: "Popup Close", count: 6, files: "popup_close_00~05.wav", desc: "6种随机变体", loop: false },
+  { cat: "27_ui2", sub: "hud", name: "任务更新", nameEn: "Quest Update", count: 1, files: "quest_update_00.wav", desc: "HUD反馈", loop: false },
+  { cat: "27_ui2", sub: "hud", name: "经验值条滚动", nameEn: "EXP Bar Scroll", count: 1, files: "exp_scroll_00.wav", desc: "HUD反馈", loop: false },
+  { cat: "27_ui2", sub: "hud", name: "打字机效果·变体池", nameEn: "Typewriter Effect", count: 3, files: "typewriter_00~02.wav", desc: "对话框打字机效果，3种风格", loop: false },
+  { cat: "27_ui2", sub: "sci", name: "全息投影声", nameEn: "Hologram Sound", count: 1, files: "hologram_00.wav", desc: "科技风格UI", loop: false },
+  { cat: "27_ui2", sub: "sci", name: "电子蜂鸣", nameEn: "Electronic Buzz", count: 1, files: "buzz_00.wav", desc: "科技风格UI", loop: false },
+  { cat: "27_ui2", sub: "sci", name: "数据传输声·变体池", nameEn: "Data Transfer", count: 3, files: "data_transfer_00~02.wav", desc: "科技风格UI，3种变体", loop: false },
+  { cat: "27_ui2", sub: "magic_ui", name: "羊皮纸翻页", nameEn: "Parchment Flip", count: 1, files: "parchment_flip_00.wav", desc: "魔幻风格UI", loop: false },
+  { cat: "27_ui2", sub: "magic_ui", name: "重金属撞击", nameEn: "Heavy Metal Impact", count: 1, files: "metal_impact_00.wav", desc: "魔幻风格UI", loop: false },
+  { cat: "27_ui2", sub: "magic_ui", name: "木板摩擦", nameEn: "Wood Friction", count: 1, files: "wood_friction_00.wav", desc: "魔幻风格UI", loop: false },
+  { cat: "27_ui2", sub: "magic_ui", name: "羽毛笔书写声·变体池", nameEn: "Quill Writing", count: 4, files: "quill_00~03.wav", desc: "魔幻风格UI，4种变体", loop: false },
+  { cat: "27_ui2", sub: "casual_ui", name: "气泡声", nameEn: "Bubble Pop", count: 1, files: "bubble_00.wav", desc: "休闲风格UI", loop: false },
+  { cat: "27_ui2", sub: "casual_ui", name: "水滴声", nameEn: "Water Drop", count: 1, files: "water_drop_00.wav", desc: "休闲风格UI", loop: false },
+  { cat: "27_ui2", sub: "casual_ui", name: "木琴/合成器短音", nameEn: "Xylophone / Synth Short", count: 1, files: "xylo_short_00.wav", desc: "休闲风格UI", loop: false },
+  { cat: "27_ui2", sub: "casual_ui", name: "弹簧声·变体池", nameEn: "Spring Bounce", count: 4, files: "spring_00~03.wav", desc: "休闲风格UI，4种变体", loop: false },
+  { cat: "27_ui2", sub: "horror_ui", name: "钢琴低音", nameEn: "Piano Low Note", count: 1, files: "piano_low_00.wav", desc: "恐怖风格UI", loop: false },
+  { cat: "27_ui2", sub: "horror_ui", name: "噪音干扰", nameEn: "Noise Glitch", count: 1, files: "noise_glitch_00.wav", desc: "恐怖风格UI", loop: false },
+  { cat: "27_ui2", sub: "horror_ui", name: "心跳声", nameEn: "Heartbeat", count: 1, files: "heartbeat_00.wav", desc: "恐怖风格UI", loop: true },
+  { cat: "27_ui2", sub: "horror_ui", name: "尖锐小提琴擦弦·变体池", nameEn: "Violin Screech", count: 4, files: "violin_screech_00~03.wav", desc: "恐怖风格UI，4种变体", loop: false },
+
+  // ===== 28_character 角色与生物 (49 files) =====
+  { cat: "28_character", sub: "footstep2", name: "走路_草地", nameEn: "Walk - Grass", count: 1, files: "walk_grass_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路_泥土", nameEn: "Walk - Dirt", count: 1, files: "walk_dirt_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路_沙地", nameEn: "Walk - Sand", count: 1, files: "walk_sand_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路_雪地", nameEn: "Walk - Snow", count: 1, files: "walk_snow_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路_浅水", nameEn: "Walk - Shallow Water", count: 1, files: "walk_shallow_water_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路_深水", nameEn: "Walk - Deep Water", count: 1, files: "walk_deep_water_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跑步_草地", nameEn: "Run - Grass", count: 1, files: "run_grass_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跑步_泥土", nameEn: "Run - Dirt", count: 1, files: "run_dirt_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跑步_沙地", nameEn: "Run - Sand", count: 1, files: "run_sand_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跑步_雪地", nameEn: "Run - Snow", count: 1, files: "run_snow_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跳跃_草地（起跳+落地）", nameEn: "Jump - Grass", count: 2, files: "jump_grass_00.wav land_grass_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跳跃_泥土（起跳+落地）", nameEn: "Jump - Dirt", count: 2, files: "jump_dirt_00.wav land_dirt_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跳跃_沙地（起跳+落地）", nameEn: "Jump - Sand", count: 2, files: "jump_sand_00.wav land_sand_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "跳跃_雪地（起跳+落地）", nameEn: "Jump - Snow", count: 2, files: "jump_snow_00.wav land_snow_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路/跑步/跳跃_混凝土·变体池", nameEn: "Concrete - Walk/Run/Jump", count: 3, files: "concrete_walk_00.wav concrete_run_00.wav concrete_jump_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路/跑步/跳跃_木地板·变体池", nameEn: "Wood Floor - Walk/Run/Jump", count: 3, files: "wood_walk_00.wav wood_run_00.wav wood_jump_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路/跑步/跳跃_地毯·变体池", nameEn: "Carpet - Walk/Run/Jump", count: 3, files: "carpet_walk_00.wav carpet_run_00.wav carpet_jump_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "footstep2", name: "走路/跑步/跳跃_瓷砖·变体池", nameEn: "Tile - Walk/Run/Jump", count: 3, files: "tile_walk_00.wav tile_run_00.wav tile_jump_00.wav", desc: "脚步声", loop: false },
+  { cat: "28_character", sub: "cloth2", name: "衣物摩擦_皮革", nameEn: "Cloth Rustle - Leather", count: 1, files: "leather_00.wav", desc: "衣物摩擦", loop: false },
+  { cat: "28_character", sub: "cloth2", name: "衣物摩擦_布料", nameEn: "Cloth Rustle - Fabric", count: 1, files: "fabric_00.wav", desc: "衣物摩擦", loop: false },
+  { cat: "28_character", sub: "cloth2", name: "衣物摩擦_重金属", nameEn: "Cloth Rustle - Heavy Metal", count: 1, files: "heavy_metal_00.wav", desc: "衣物摩擦", loop: false },
+  { cat: "28_character", sub: "cloth2", name: "机械关节（机器人）·变体池", nameEn: "Robot Joint", count: 4, files: "robot_joint_00~03.wav", desc: "机器人衣物/关节摩擦，4种变体", loop: false },
+  { cat: "28_character", sub: "voice", name: "蓄力跳跃", nameEn: "Charge Jump Grunt", count: 1, files: "charge_jump_00.wav", desc: "人声反馈-动作", loop: false },
+  { cat: "28_character", sub: "voice", name: "呼气", nameEn: "Exhale", count: 1, files: "exhale_00.wav", desc: "人声反馈-动作", loop: false },
+  { cat: "28_character", sub: "voice", name: "攀爬喘息", nameEn: "Climb Panting", count: 1, files: "climb_pant_00.wav", desc: "人声反馈-动作", loop: false },
+  { cat: "28_character", sub: "voice", name: "轻度受击", nameEn: "Light Hit React", count: 1, files: "hit_light_00.wav", desc: "人声反馈-状态", loop: false },
+  { cat: "28_character", sub: "voice", name: "重度受击", nameEn: "Heavy Hit React", count: 1, files: "hit_heavy_00.wav", desc: "人声反馈-状态", loop: false },
+  { cat: "28_character", sub: "voice", name: "死亡惨叫", nameEn: "Death Scream", count: 1, files: "death_scream_00.wav", desc: "人声反馈-状态", loop: false },
+  { cat: "28_character", sub: "voice", name: "复活深呼吸", nameEn: "Revive Deep Breath", count: 1, files: "revive_breath_00.wav", desc: "人声反馈-状态", loop: false },
+  { cat: "28_character", sub: "voice", name: "人群欢呼", nameEn: "Crowd Cheer", count: 1, files: "crowd_cheer_00.wav", desc: "人声反馈-人群", loop: false },
+  { cat: "28_character", sub: "voice", name: "人群惊恐尖叫", nameEn: "Crowd Panic Scream", count: 1, files: "crowd_panic_00.wav", desc: "人声反馈-人群", loop: false },
+  { cat: "28_character", sub: "voice", name: "人群窃窃私语·变体池", nameEn: "Crowd Whisper", count: 10, files: "whisper_00~09.wav", desc: "人声反馈-人群背景，10种变体", loop: true },
+  { cat: "28_character", sub: "monster", name: "咆哮", nameEn: "Monster Roar", count: 1, files: "roar_00.wav", desc: "怪物发声", loop: false },
+  { cat: "28_character", sub: "monster", name: "嘶吼", nameEn: "Monster Screech", count: 1, files: "screech_00.wav", desc: "怪物发声", loop: false },
+  { cat: "28_character", sub: "monster", name: "粘液声", nameEn: "Slime Sound", count: 1, files: "slime_00.wav", desc: "怪物发声", loop: false },
+  { cat: "28_character", sub: "monster", name: "昆虫振翅声", nameEn: "Insect Wings", count: 1, files: "insect_wings_00.wav", desc: "怪物发声", loop: false },
+  { cat: "28_character", sub: "monster", name: "幽灵哀嚎·变体池", nameEn: "Ghost Wail", count: 5, files: "ghost_wail_00~04.wav", desc: "怪物发声，5种变体", loop: false },
+
+  // ===== 29_weapon 战斗与武器 (28 files) =====
+  { cat: "29_weapon", sub: "melee2", name: "挥舞_短兵器", nameEn: "Swing - Short Weapon", count: 1, files: "swing_short_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "挥舞_长兵器", nameEn: "Swing - Long Weapon", count: 1, files: "swing_long_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "挥舞_重兵器", nameEn: "Swing - Heavy Weapon", count: 1, files: "swing_heavy_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "命中_刀刃入肉", nameEn: "Hit - Blade Flesh", count: 1, files: "hit_blade_flesh_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "命中_钝器重击", nameEn: "Hit - Blunt Heavy", count: 1, files: "hit_blunt_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "命中_金属格挡（拼刀）", nameEn: "Hit - Metal Parry", count: 1, files: "hit_parry_00.wav", desc: "冷兵器", loop: false },
+  { cat: "29_weapon", sub: "melee2", name: "命中_木盾格挡·变体池", nameEn: "Hit - Wood Shield Block", count: 7, files: "shield_block_00~06.wav", desc: "冷兵器，7种变体", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "手枪_单发", nameEn: "Pistol - Single Shot", count: 1, files: "pistol_single_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "手枪_连发", nameEn: "Pistol - Burst", count: 1, files: "pistol_burst_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "换弹夹_拔出", nameEn: "Magazine - Remove", count: 1, files: "mag_remove_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "换弹夹_插入", nameEn: "Magazine - Insert", count: 1, files: "mag_insert_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "换弹夹_上膛", nameEn: "Bolt Action - Chamber", count: 1, files: "chamber_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "空仓挂机", nameEn: "Slide Lock", count: 1, files: "slide_lock_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "弹壳落地（铜）", nameEn: "Shell Casing Drop", count: 1, files: "casing_drop_00.wav", desc: "现代枪械", loop: false },
+  { cat: "29_weapon", sub: "firearm", name: "霰弹壳·变体池", nameEn: "Shotgun Shell", count: 8, files: "shotgun_shell_00~07.wav", desc: "现代枪械，8种变体", loop: false },
+  { cat: "29_weapon", sub: "scifi_weapon", name: "激光射击", nameEn: "Laser Shot", count: 1, files: "laser_shot_00.wav", desc: "科幻武器", loop: false },
+  { cat: "29_weapon", sub: "scifi_weapon", name: "能量充能", nameEn: "Energy Charge", count: 1, files: "energy_charge_00.wav", desc: "科幻武器，嗡嗡声", loop: false },
+  { cat: "29_weapon", sub: "scifi_weapon", name: "等离子爆炸", nameEn: "Plasma Explosion", count: 1, files: "plasma_explode_00.wav", desc: "科幻武器", loop: false },
+  { cat: "29_weapon", sub: "scifi_weapon", name: "光剑挥舞·变体池", nameEn: "Lightsaber Swing", count: 4, files: "lightsaber_00~03.wav", desc: "科幻武器，4种变体", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "手雷拉环", nameEn: "Grenade Pin Pull", count: 1, files: "pin_pull_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "弓箭拉弦", nameEn: "Bow Draw", count: 1, files: "bow_draw_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "弓箭射出", nameEn: "Bow Release", count: 1, files: "bow_release_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "弓箭命中", nameEn: "Arrow Hit", count: 1, files: "arrow_hit_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "飞镖破空", nameEn: "Shuriken Fly", count: 1, files: "shuriken_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "爆炸_小鞭炮", nameEn: "Explosion - Firecracker", count: 1, files: "firecracker_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "爆炸_手雷", nameEn: "Explosion - Grenade", count: 1, files: "grenade_explode_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "爆炸_C4炸药", nameEn: "Explosion - C4", count: 1, files: "c4_explode_00.wav", desc: "投掷与爆炸", loop: false },
+  { cat: "29_weapon", sub: "throwable", name: "爆炸_巨型冲击波·变体池", nameEn: "Explosion - Massive Shockwave", count: 9, files: "shockwave_00~08.wav", desc: "投掷与爆炸，9种变体", loop: false },
+
+  // ===== 30_magic2 魔法与超自然 (25 files) =====
+  { cat: "30_magic2", sub: "fire", name: "燃烧循环", nameEn: "Fire Burn Loop", count: 1, files: "fire_loop_00.wav", desc: "火系魔法", loop: true },
+  { cat: "30_magic2", sub: "fire", name: "火球爆发", nameEn: "Fireball Burst", count: 1, files: "fireball_burst_00.wav", desc: "火系魔法", loop: false },
+  { cat: "30_magic2", sub: "fire", name: "喷火", nameEn: "Fire Breath", count: 1, files: "fire_breath_00.wav", desc: "火系魔法", loop: false },
+  { cat: "30_magic2", sub: "ice", name: "冻结碎裂", nameEn: "Freeze Shatter", count: 1, files: "freeze_shatter_00.wav", desc: "冰系魔法", loop: false },
+  { cat: "30_magic2", sub: "ice", name: "冰锥刺入", nameEn: "Ice Spike Pierce", count: 1, files: "ice_spike_00.wav", desc: "冰系魔法", loop: false },
+  { cat: "30_magic2", sub: "ice", name: "寒风呼啸", nameEn: "Cold Wind Howl", count: 1, files: "cold_wind_00.wav", desc: "冰系魔法", loop: true },
+  { cat: "30_magic2", sub: "thunder", name: "电流滋滋声", nameEn: "Electric Crackle", count: 1, files: "electric_crackle_00.wav", desc: "雷系魔法", loop: false },
+  { cat: "30_magic2", sub: "thunder", name: "雷击爆裂", nameEn: "Thunder Strike", count: 1, files: "thunder_strike_00.wav", desc: "雷系魔法", loop: false },
+  { cat: "30_magic2", sub: "thunder", name: "高压电弧", nameEn: "High Voltage Arc", count: 1, files: "high_voltage_00.wav", desc: "雷系魔法", loop: false },
+  { cat: "30_magic2", sub: "water", name: "水流涌动", nameEn: "Water Flow Surge", count: 1, files: "water_surge_00.wav", desc: "水系魔法", loop: false },
+  { cat: "30_magic2", sub: "water", name: "水泡破裂", nameEn: "Bubble Burst", count: 1, files: "bubble_burst_00.wav", desc: "水系魔法", loop: false },
+  { cat: "30_magic2", sub: "water", name: "治疗水声", nameEn: "Healing Water", count: 1, files: "heal_water_00.wav", desc: "水系魔法", loop: false },
+  { cat: "30_magic2", sub: "wind", name: "气流旋涡", nameEn: "Air Vortex", count: 1, files: "air_vortex_00.wav", desc: "风系魔法", loop: false },
+  { cat: "30_magic2", sub: "wind", name: "风刃", nameEn: "Wind Blade", count: 1, files: "wind_blade_00.wav", desc: "风系魔法", loop: false },
+  { cat: "30_magic2", sub: "wind", name: "加速风声", nameEn: "Speed Wind", count: 1, files: "speed_wind_00.wav", desc: "风系魔法", loop: false },
+  { cat: "30_magic2", sub: "buff2", name: "圣光升起", nameEn: "Holy Light Rise", count: 1, files: "holy_light_00.wav", desc: "增益魔法", loop: false },
+  { cat: "30_magic2", sub: "buff2", name: "护盾展开", nameEn: "Shield Deploy", count: 1, files: "shield_deploy_00.wav", desc: "增益魔法", loop: false },
+  { cat: "30_magic2", sub: "buff2", name: "力量增强", nameEn: "Power Boost", count: 1, files: "power_boost_00.wav", desc: "增益魔法", loop: false },
+  { cat: "30_magic2", sub: "debuff", name: "诅咒降临", nameEn: "Curse Descend", count: 1, files: "curse_descend_00.wav", desc: "减益魔法", loop: false },
+  { cat: "30_magic2", sub: "debuff", name: "中毒（冒泡声）", nameEn: "Poison Bubble", count: 1, files: "poison_bubble_00.wav", desc: "减益魔法", loop: false },
+  { cat: "30_magic2", sub: "debuff", name: "眩晕（星星声）", nameEn: "Stun Stars", count: 1, files: "stun_stars_00.wav", desc: "减益魔法", loop: false },
+  { cat: "30_magic2", sub: "teleport2", name: "空间撕裂", nameEn: "Space Tear", count: 1, files: "space_tear_00.wav", desc: "传送魔法", loop: false },
+  { cat: "30_magic2", sub: "teleport2", name: "传送门开启/关闭", nameEn: "Portal Open/Close", count: 2, files: "portal_open_00.wav portal_close_00.wav", desc: "传送魔法", loop: false },
+  { cat: "30_magic2", sub: "teleport2", name: "瞬间移动", nameEn: "Blink", count: 1, files: "blink_00.wav", desc: "传送魔法", loop: false },
+
+  // ===== 31_vehicle2 载具与机械 (27 files) =====
+  { cat: "31_vehicle2", sub: "land", name: "轿车（引擎怠速/加速/刹车/撞击/喇叭）", nameEn: "Sedan - Idle/Accel/Brake/Crash/Horn", count: 5, files: "sedan_idle_loop.wav sedan_accel.wav sedan_brake.wav sedan_crash.wav sedan_horn.wav", desc: "陆地载具-轿车", loop: true },
+  { cat: "31_vehicle2", sub: "land", name: "跑车（引擎怠速/加速/刹车/撞击/喇叭）", nameEn: "Sports Car - Idle/Accel/Brake/Crash/Horn", count: 5, files: "sports_idle_loop.wav sports_accel.wav sports_brake.wav sports_crash.wav sports_horn.wav", desc: "陆地载具-跑车", loop: true },
+  { cat: "31_vehicle2", sub: "land", name: "卡车（引擎怠速/加速/刹车/撞击/喇叭）", nameEn: "Truck - Idle/Accel/Brake/Crash/Horn", count: 5, files: "truck_idle_loop.wav truck_accel.wav truck_brake.wav truck_crash.wav truck_horn.wav", desc: "陆地载具-卡车", loop: true },
+  { cat: "31_vehicle2", sub: "land", name: "摩托车（引擎怠速/加速/刹车/撞击/喇叭）", nameEn: "Motorcycle - Idle/Accel/Brake/Crash/Horn", count: 5, files: "moto_idle_loop.wav moto_accel.wav moto_brake.wav moto_crash.wav moto_horn.wav", desc: "陆地载具-摩托车", loop: true },
+  { cat: "31_vehicle2", sub: "air", name: "直升机螺旋桨", nameEn: "Helicopter Rotor", count: 1, files: "heli_rotor_loop_00.wav", desc: "空中载具", loop: true },
+  { cat: "31_vehicle2", sub: "air", name: "喷气机掠过", nameEn: "Jet Flyby", count: 1, files: "jet_flyby_00.wav", desc: "空中载具", loop: false },
+  { cat: "31_vehicle2", sub: "air", name: "飞船引擎轰鸣（低频Drone）·变体池", nameEn: "Spaceship Engine Drone", count: 3, files: "ship_drone_00~02.wav", desc: "空中载具，3种变体", loop: true },
+  { cat: "31_vehicle2", sub: "mech2", name: "齿轮转动", nameEn: "Gear Rotation", count: 1, files: "gear_rotation_00.wav", desc: "机械装置", loop: false },
+  { cat: "31_vehicle2", sub: "mech2", name: "液压杆伸缩", nameEn: "Hydraulic Piston", count: 1, files: "hydraulic_00.wav", desc: "机械装置", loop: false },
+  { cat: "31_vehicle2", sub: "mech2", name: "电梯运行", nameEn: "Elevator Run", count: 1, files: "elevator_run_loop_00.wav", desc: "机械装置", loop: true },
+  { cat: "31_vehicle2", sub: "mech2", name: "传送带声音", nameEn: "Conveyor Belt", count: 1, files: "conveyor_loop_00.wav", desc: "机械装置", loop: true },
+
+  // ===== 32_pickup 物品与拾取 (14 files) =====
+  { cat: "32_pickup", sub: "coin", name: "单枚金币", nameEn: "Single Gold Coin", count: 1, files: "coin_single_00.wav", desc: "货币类", loop: false },
+  { cat: "32_pickup", sub: "coin", name: "大量金币倾泻", nameEn: "Coin Shower", count: 1, files: "coin_shower_00.wav", desc: "货币类", loop: false },
+  { cat: "32_pickup", sub: "coin", name: "纸币声", nameEn: "Paper Money", count: 1, files: "paper_money_00.wav", desc: "货币类", loop: false },
+  { cat: "32_pickup", sub: "coin", name: "电子货币入账", nameEn: "Digital Currency Credit", count: 1, files: "digital_credit_00.wav", desc: "货币类", loop: false },
+  { cat: "32_pickup", sub: "consumable", name: "喝药水（咕嘟声）", nameEn: "Drink Potion", count: 1, files: "drink_potion_00.wav", desc: "消耗品", loop: false },
+  { cat: "32_pickup", sub: "consumable", name: "吃食物（咀嚼）", nameEn: "Eat Food", count: 1, files: "eat_food_00.wav", desc: "消耗品", loop: false },
+  { cat: "32_pickup", sub: "consumable", name: "打绷带", nameEn: "Apply Bandage", count: 1, files: "bandage_00.wav", desc: "消耗品", loop: false },
+  { cat: "32_pickup", sub: "tool", name: "钥匙串声音", nameEn: "Key Chain Jingle", count: 1, files: "keychain_00.wav", desc: "功能道具", loop: false },
+  { cat: "32_pickup", sub: "tool", name: "地图展开", nameEn: "Map Unfold", count: 1, files: "map_unfold_00.wav", desc: "功能道具", loop: false },
+  { cat: "32_pickup", sub: "tool", name: "手电筒开关", nameEn: "Flashlight Toggle", count: 1, files: "flashlight_00.wav", desc: "功能道具", loop: false },
+  { cat: "32_pickup", sub: "tool", name: "电池安装", nameEn: "Battery Install", count: 1, files: "battery_install_00.wav", desc: "功能道具", loop: false },
+  { cat: "32_pickup", sub: "container2", name: "宝箱开启（史诗）", nameEn: "Treasure Chest Open - Epic", count: 1, files: "chest_epic_00.wav", desc: "容器类", loop: false },
+  { cat: "32_pickup", sub: "container2", name: "木桶打破", nameEn: "Barrel Break", count: 1, files: "barrel_break_00.wav", desc: "容器类", loop: false },
+  { cat: "32_pickup", sub: "container2", name: "抽屉拉开", nameEn: "Drawer Open", count: 1, files: "drawer_open_00.wav", desc: "容器类", loop: false },
+
+  // ===== 33_ambient2 环境底噪与氛围 (18 files) =====
+  { cat: "33_ambient2", sub: "nature2", name: "森林_鸟叫", nameEn: "Forest - Birds", count: 1, files: "forest_birds_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "森林_树叶", nameEn: "Forest - Leaves Rustle", count: 1, files: "forest_leaves_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "海洋_海浪", nameEn: "Ocean - Waves", count: 1, files: "ocean_waves_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "海洋_海鸥", nameEn: "Ocean - Seagulls", count: 1, files: "seagulls_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "沙漠_风沙", nameEn: "Desert - Sand Wind", count: 1, files: "desert_wind_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "雨天_小雨", nameEn: "Rain - Light", count: 1, files: "rain_light_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "雨天_雷暴", nameEn: "Rain - Thunderstorm", count: 1, files: "thunderstorm_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "洞穴_滴水", nameEn: "Cave - Dripping", count: 1, files: "cave_drip_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "nature2", name: "洞穴_气流", nameEn: "Cave - Air Flow", count: 1, files: "cave_air_loop_00.wav", desc: "自然环境", loop: true },
+  { cat: "33_ambient2", sub: "urban", name: "城市_车流", nameEn: "City - Traffic", count: 1, files: "city_traffic_loop_00.wav", desc: "人工环境", loop: true },
+  { cat: "33_ambient2", sub: "urban", name: "城市_远处警笛", nameEn: "City - Distant Siren", count: 1, files: "distant_siren_00.wav", desc: "人工环境", loop: false },
+  { cat: "33_ambient2", sub: "urban", name: "中世纪集市_叫卖", nameEn: "Medieval Market - Hawking", count: 1, files: "market_hawking_loop_00.wav", desc: "人工环境", loop: true },
+  { cat: "33_ambient2", sub: "urban", name: "中世纪集市_铁匠声", nameEn: "Medieval Market - Blacksmith", count: 1, files: "blacksmith_loop_00.wav", desc: "人工环境", loop: true },
+  { cat: "33_ambient2", sub: "urban", name: "太空舱_电流底噪", nameEn: "Space Cabin - Electric Hum", count: 1, files: "space_hum_loop_00.wav", desc: "人工环境", loop: true },
+  { cat: "33_ambient2", sub: "urban", name: "战场_远处枪炮声", nameEn: "Battlefield - Distant Gunfire", count: 1, files: "distant_gunfire_loop_00.wav", desc: "人工环境", loop: true },
+  { cat: "33_ambient2", sub: "horror_amb", name: "低频压抑声", nameEn: "Low Frequency Drone", count: 1, files: "low_drone_loop_00.wav", desc: "恐怖氛围", loop: true },
+  { cat: "33_ambient2", sub: "horror_amb", name: "金属刮擦声", nameEn: "Metal Scrape", count: 1, files: "metal_scrape_00.wav", desc: "恐怖氛围", loop: false },
+  { cat: "33_ambient2", sub: "horror_amb", name: "幽灵低语", nameEn: "Ghost Whisper", count: 1, files: "ghost_whisper_loop_00.wav", desc: "恐怖氛围", loop: true },
+
+  // ===== 34_casual2 休闲与益智 (6 files) =====
+  { cat: "34_casual2", sub: "match2", name: "宝石碰撞", nameEn: "Gem Collision", count: 1, files: "gem_collision_00.wav", desc: "消除反馈", loop: false },
+  { cat: "34_casual2", sub: "match2", name: "气球爆炸", nameEn: "Balloon Pop", count: 1, files: "balloon_pop_00.wav", desc: "消除反馈", loop: false },
+  { cat: "34_casual2", sub: "match2", name: "方块消除", nameEn: "Block Clear", count: 1, files: "block_clear_00.wav", desc: "消除反馈", loop: false },
+  { cat: "34_casual2", sub: "combo2", name: "连击反馈（音阶递升）", nameEn: "Combo Scale Rising", count: 1, files: "combo_scale_00.wav", desc: "Do-Re-Mi-Fa-So递升音效组", loop: false },
+  { cat: "34_casual2", sub: "timer", name: "倒计时滴答声", nameEn: "Countdown Tick", count: 1, files: "countdown_tick_00.wav", desc: "计时器", loop: true },
+  { cat: "34_casual2", sub: "timer", name: "时间到闹铃", nameEn: "Time Up Alarm", count: 1, files: "time_alarm_00.wav", desc: "计时器", loop: false },
+
+  // ===== 35_sports2 体育与竞技 (7 files) =====
+  { cat: "35_sports2", sub: "ball", name: "踢球", nameEn: "Kick Ball", count: 1, files: "kick_ball_00.wav", desc: "球类交互", loop: false },
+  { cat: "35_sports2", sub: "ball", name: "篮球运球", nameEn: "Basketball Dribble", count: 1, files: "basketball_dribble_00.wav", desc: "球类交互", loop: false },
+  { cat: "35_sports2", sub: "ball", name: "网球击球", nameEn: "Tennis Hit", count: 1, files: "tennis_hit_00.wav", desc: "球类交互", loop: false },
+  { cat: "35_sports2", sub: "ball", name: "高尔夫挥杆", nameEn: "Golf Swing", count: 1, files: "golf_swing_00.wav", desc: "球类交互", loop: false },
+  { cat: "35_sports2", sub: "arena", name: "裁判哨声", nameEn: "Referee Whistle", count: 1, files: "whistle_00.wav", desc: "赛场氛围", loop: false },
+  { cat: "35_sports2", sub: "arena", name: "终场蜂鸣器", nameEn: "Final Buzzer", count: 1, files: "buzzer_00.wav", desc: "赛场氛围", loop: false },
+  { cat: "35_sports2", sub: "arena", name: "球鞋地板摩擦", nameEn: "Shoe Squeak", count: 1, files: "shoe_squeak_00.wav", desc: "赛场氛围", loop: false }
+];
+
+const BGM_LIBRARY = [
+  { cat: "通用/跨类型", name: "Rhythm", file: "Rhythm(32s).wav", genre: ["音游节奏"] },
+  { cat: "通用/跨类型", name: "Beautifully Hardcore", file: "Beautifully hardcore(32s).wav", genre: ["动作","硬核"] },
+  { cat: "通用/跨类型", name: "Drift Racing Wind", file: "Drift Racing Wind(32s).wav", genre: ["竞速"] },
+  { cat: "通用/跨类型", name: "Musical Game Excitement 4", file: "Musical game excitement_4(32s).wav", genre: ["音游节奏"] },
+  { cat: "通用/跨类型", name: "Platform Jumping 1", file: "Platform Jumping_1(32s).wav", genre: ["平台跳跃"] },
+  { cat: "通用/跨类型", name: "Warm-hearted Healing Storyline", file: "Warm-hearted and healing storyline(32s).wav", genre: ["叙事","治愈"] },
+  { cat: "通用/跨类型", name: "General Atmosphere 1", file: "General atmosphere_1(32s).wav", genre: ["通用氛围"] },
+  { cat: "通用/跨类型", name: "Light Combat Battle", file: "Light combat battle(32s).wav", genre: ["战斗","轻度"] },
+  { cat: "通用/跨类型", name: "Entertainment 6", file: "Entertainment_6(32s).wav", genre: ["休闲娱乐"] },
+  { cat: "通用/跨类型", name: "Happy Hardcore", file: "Happy Hardcore(32s).wav", genre: ["动作","硬核"] },
+  { cat: "通用/跨类型", name: "Hardcore Battle Mode", file: "Hardcore battle mode(32s).wav", genre: ["战斗","硬核"] },
+  { cat: "通用/跨类型", name: "Horse Racing Competition 1", file: "Horse racing competition_1(32s).wav", genre: ["竞速","体育"] },
+  { cat: "通用/跨类型", name: "Fresh and Healing Exploration", file: "Fresh and Healing Exploration(32s).wav", genre: ["探索","治愈"] },
+  { cat: "通用/跨类型", name: "Wang Dao's Passionate Spirit", file: "Wang Dao's Passionate Spirit(32s).wav", genre: ["热血","RPG"] },
+  { cat: "通用/跨类型", name: "Musical Game Excitement 3", file: "Musical game excitement_3(32s).wav", genre: ["音游节奏"] },
+  { cat: "通用/跨类型", name: "Musical Game Excitement 2", file: "Musical game excitement_2(32s).wav", genre: ["音游节奏"] },
+  { cat: "通用/跨类型", name: "Sweet, Lively, and Casual", file: "Sweet, lively, and casual(32s).wav", genre: ["休闲娱乐","治愈"] },
+  { cat: "通用/跨类型", name: "Entertainment 5", file: "Entertainment_5(32s).wav", genre: ["休闲娱乐"] },
+  { cat: "通用/跨类型", name: "Entertainment 4", file: "Entertainment_4(32s).wav", genre: ["休闲娱乐"] },
+  { cat: "通用/跨类型", name: "Platform Jumping 2", file: "Platform Jumping_2(32s).wav", genre: ["平台跳跃"] },
+  { cat: "通用/跨类型", name: "General Atmosphere 2", file: "General atmosphere_2(32s).wav", genre: ["通用氛围"] },
+  { cat: "通用/跨类型", name: "General Atmosphere 3", file: "General atmosphere_3(32s).wav", genre: ["通用氛围"] },
+  { cat: "通用/跨类型", name: "Musical Game Excitement 1", file: "Musical game excitement_1(32s).wav", genre: ["音游节奏"] },
+  { cat: "通用/跨类型", name: "Horse Racing Competition 2", file: "Horse racing competition_2(32s).wav", genre: ["竞速","体育"] },
+  { cat: "通用/跨类型", name: "Horse Racing Competition 3", file: "Horse racing competition_3(32s).wav", genre: ["竞速","体育"] },
+  { cat: "通用/跨类型", name: "Entertainment 2", file: "Entertainment_2(32s).wav", genre: ["休闲娱乐"] },
+  { cat: "通用/跨类型", name: "Entertainment 3", file: "Entertainment_3(32s).wav", genre: ["休闲娱乐"] },
+  { cat: "养成类", name: "Pets, Creature Cultivation", file: "Growth-oriented category/Pets, Creature Cultivation(32s).wav", genre: ["养成","RPG"] },
+  { cat: "养成类", name: "Character Development", file: "Growth-oriented category/Character Development(32s).wav", genre: ["养成","RPG"] },
+  { cat: "模拟经营类", name: "City, Farm Management", file: "Simulation Management Type/City, farm management(32s).wav", genre: ["模拟经营"] },
+  { cat: "模拟经营类", name: "Industry, Construction, Operation", file: "Simulation Management Type/Industry, construction, operation(32s).wav", genre: ["模拟经营"] },
+  { cat: "模拟经营类", name: "The Sims", file: "Simulation Management Type/The Sims(32s).wav", genre: ["模拟经营"] },
+  { cat: "洗脑节奏类", name: "Rhythmic Brainwashing 1", file: "Rhythmic Brainwashing Type/1(32s).wav", genre: ["音游节奏"] },
+  { cat: "洗脑节奏类", name: "Rhythmic Brainwashing 2", file: "Rhythmic Brainwashing Type/2(32s).wav", genre: ["音游节奏"] },
+  { cat: "洗脑节奏类", name: "Rhythmic Brainwashing 3", file: "Rhythmic Brainwashing Type/3(32s).wav", genre: ["音游节奏"] },
+  { cat: "洗脑节奏类", name: "Rhythmic Brainwashing 4", file: "Rhythmic Brainwashing Type/4(32s).wav", genre: ["音游节奏"] },
+  { cat: "竞速类 (RAC)", name: "Cartoon Racing", file: "Sprint category/Cartoon Racing(32s).wav", genre: ["竞速"] },
+  { cat: "竞速类 (RAC)", name: "Realistic Racing", file: "Sprint category/Realistic Racing(32s).wav", genre: ["竞速"] },
+  { cat: "竞速类 (RAC)", name: "Science Fiction Racing", file: "Sprint category/Science fiction racing(32s).wav", genre: ["竞速","科幻"] },
+  { cat: "卡牌类 (CCG/TCG)", name: "Casino Card", file: "Card games/Casino card(32s).wav", genre: ["卡牌","棋牌"] },
+  { cat: "卡牌类 (CCG/TCG)", name: "Magic Cards", file: "Card games/Magic cards(32s).wav", genre: ["卡牌","魔法"] },
+  { cat: "卡牌类 (CCG/TCG)", name: "Competitive Card Game", file: "Card games/Competitive Card Game(32s).wav", genre: ["卡牌","竞技"] },
+  { cat: "搞笑娱乐类", name: "Funny Entertainment 1", file: "Funny and Entertaining Category/1(32s).wav", genre: ["休闲娱乐","搞笑"] },
+  { cat: "搞笑娱乐类", name: "Funny Entertainment 2", file: "Funny and Entertaining Category/2(32s).wav", genre: ["休闲娱乐","搞笑"] },
+  { cat: "搞笑娱乐类", name: "Funny Entertainment 3", file: "Funny and Entertaining Category/3(32s).wav", genre: ["休闲娱乐","搞笑"] },
+  { cat: "搞笑娱乐类", name: "Funny Entertainment 4", file: "Funny and Entertaining Category/4(32s).wav", genre: ["休闲娱乐","搞笑"] },
+  { cat: "国风仙侠武侠", name: "Fantasy World of Heroes and Magic", file: "Chinese-style fantasy and martial arts genre/Fantasy World of Heroes and Magic(32s).wav", genre: ["国风","武侠","RPG"] },
+  { cat: "动作类 (ACT)", name: "Science Fiction Action 2", file: "Action category/Science fiction action_2(32s).wav", genre: ["动作","科幻"] },
+  { cat: "动作类 (ACT)", name: "Hardcore Action 1", file: "Action category/Hardcore action_1(32s).wav", genre: ["动作","硬核"] },
+  { cat: "动作类 (ACT)", name: "Martial Arts Action 1", file: "Action category/Martial arts action_1(32s).wav", genre: ["动作","武侠"] },
+  { cat: "动作类 (ACT)", name: "Hardcore Action 2", file: "Action category/Hardcore action_2(32s).wav", genre: ["动作","硬核"] },
+  { cat: "动作类 (ACT)", name: "Hardcore Action 3", file: "Action category/Hardcore action_3(32s).wav", genre: ["动作","硬核"] },
+  { cat: "动作类 (ACT)", name: "Science Fiction Action 1", file: "Action category/Science fiction action_1(32s).wav", genre: ["动作","科幻"] },
+  { cat: "角色扮演 (RPG)", name: "Dark Theme RPG 1", file: "Role-playing category/Dark theme RPG_1(32s).wav", genre: ["RPG","暗黑"] },
+  { cat: "角色扮演 (RPG)", name: "Open World RPG 1", file: "Role-playing category/Open world RPG_1(32s).wav", genre: ["RPG","开放世界"] },
+  { cat: "角色扮演 (RPG)", name: "Western-style Fantasy RPG", file: "Role-playing category/Western-style fantasy RPG(32s).wav", genre: ["RPG","西幻"] },
+  { cat: "角色扮演 (RPG)", name: "Traditional Japanese RPG 2", file: "Role-playing category/Traditional Japanese style RPG_2(32s).wav", genre: ["RPG","日式"] },
+  { cat: "角色扮演 (RPG)", name: "Traditional Japanese RPG 3", file: "Role-playing category/Traditional Japanese style RPG_3(32s).wav", genre: ["RPG","日式"] },
+  { cat: "角色扮演 (RPG)", name: "Dark Theme RPG 2", file: "Role-playing category/Dark theme RPG_2(32s).wav", genre: ["RPG","暗黑"] },
+  { cat: "角色扮演 (RPG)", name: "Open World RPG 2", file: "Role-playing category/Open world RPG_2(32s).wav", genre: ["RPG","开放世界"] },
+  { cat: "角色扮演 (RPG)", name: "Traditional Japanese RPG 1", file: "Role-playing category/Traditional Japanese style RPG_1(32s).wav", genre: ["RPG","日式"] },
+  { cat: "放置类", name: "Leisurely Placement", file: "Placement category/Leisurely placement(32s).wav", genre: ["放置","休闲"] },
+  { cat: "放置类", name: "Placement Combat Mode", file: "Placement category/Set up stand-by combat mode(32s).wav", genre: ["放置","战斗"] },
+  { cat: "放置类", name: "Traditional Chinese Placement", file: "Placement category/Traditional Chinese Placement(32s).wav", genre: ["放置","国风"] },
+  { cat: "解谜冒险类", name: "Escape Room", file: "Puzzle adventure type/Escape Room(32s).wav", genre: ["解谜","冒险"] },
+  { cat: "沙盒类", name: "Survival Sandbox", file: "Sandbox type/Survival Sandbox(32s).wav", genre: ["沙盒","生存"] },
+  { cat: "沙盒类", name: "Create a Sandbox", file: "Sandbox type/Create a sandbox(32s).wav", genre: ["沙盒","创造"] },
+  { cat: "沙盒类", name: "Free Sandbox", file: "Sandbox type/Free Sandbox(32s).wav", genre: ["沙盒","自由"] },
+  { cat: "娱乐竞技类", name: "Entertainment Competition 1", file: "Entertainment Competition Category/1(32s).wav", genre: ["竞技","休闲娱乐"] },
+  { cat: "娱乐竞技类", name: "Entertainment Competition 2", file: "Entertainment Competition Category/2(32s).wav", genre: ["竞技","休闲娱乐"] },
+  { cat: "元宇宙虚拟世界", name: "Metaverse Adventure", file: "Metaverse virtual world category/Metaverse Adventure(32s).wav", genre: ["元宇宙","探索"] },
+  { cat: "策略类 (SLG)", name: "Battle Strategy", file: "Strategy category（SLG)/Battle strategy(32s).wav", genre: ["策略","战斗"] },
+  { cat: "策略类 (SLG)", name: "Tower Defense Strategy", file: "Strategy category（SLG)/Tower Defense Strategy(32s).wav", genre: ["策略","塔防"] },
+  { cat: "策略类 (SLG)", name: "Turn-based Strategy", file: "Strategy category（SLG)/Turn-based strategy(32s).wav", genre: ["策略","回合制"] },
+  { cat: "策略类 (SLG)", name: "Business Strategy", file: "Strategy category（SLG)/Business strategy(32s).wav", genre: ["策略","经营"] },
+  { cat: "休闲益智类", name: "Elimination / Three-in-One", file: "Recreational Puzzle Games/Elimination, Three-in-One Elimination(32s).wav", genre: ["休闲","消除"] },
+  { cat: "休闲益智类", name: "Connect in a Row / Spot Mistakes", file: "Recreational Puzzle Games/Connect in a row, spot the mistakes(32s).wav", genre: ["休闲","益智"] },
+  { cat: "休闲益智类", name: "Solving Puzzles / Secret Room", file: "Recreational Puzzle Games/Solving puzzles, a secret room(32s).wav", genre: ["解谜","冒险"] },
+  { cat: "格斗类 (FTG)", name: "Cartoon Fighting", file: "Combat sports/Cartoon fighting(32s).wav", genre: ["格斗","卡通"] },
+  { cat: "格斗类 (FTG)", name: "National Style Wrestling", file: "Combat sports/National style wrestling(32s).wav", genre: ["格斗","国风"] },
+  { cat: "格斗类 (FTG)", name: "Hardcore Fighting", file: "Combat sports/Hardcore fighting(32s).wav", genre: ["格斗","硬核"] },
+  { cat: "动作角色扮演 (ARPG)", name: "Dark Theme ARPG", file: "Action Role-Playing Games（ARPG)/Dark theme  ARPG1(32s).wav", genre: ["ARPG","暗黑"] },
+  { cat: "多人在线RPG", name: "Copy Battle Group", file: "Multi-player online role-playing games/Copy battle group(32s).wav", genre: ["MMORPG","副本"] },
+  { cat: "多人在线RPG", name: "Field Exploration", file: "Multi-player online role-playing games/Field exploration(32s).wav", genre: ["MMORPG","探索"] },
+  { cat: "多人在线RPG", name: "Main City / Safe Zone", file: "Multi-player online role-playing games/Main City, Safe Zone(32s).wav", genre: ["MMORPG","主城"] },
+  { cat: "体育类 (SPG)", name: "Soccer Sports", file: "Sports category（SPG)/Soccer sports(32s).wav", genre: ["体育","足球"] },
+  { cat: "体育类 (SPG)", name: "Leisure Sports", file: "Sports category（SPG)/Leisure Sports(32s).wav", genre: ["体育","休闲"] },
+  { cat: "体育类 (SPG)", name: "Extreme Sports", file: "Sports category（SPG)/Extreme Sports(32s).wav", genre: ["体育","极限"] },
+  { cat: "恐怖惊悚类", name: "Psychological Terror", file: "Horror and Thriller genres/Psychological terror(32s).wav", genre: ["恐怖","心理"] },
+  { cat: "恐怖惊悚类", name: "Survival Horror", file: "Horror and Thriller genres/Survival Horror(32s).wav", genre: ["恐怖","生存"] },
+  { cat: "射击类 (FPS/TPS)", name: "Tactical Shooting", file: "Simulation Management Type/Shooting category/Tactical shooting(32s).wav", genre: ["射击","战术"] },
+  { cat: "射击类 (FPS/TPS)", name: "Leisure Shooting", file: "Simulation Management Type/Shooting category/Leisure shooting(32s).wav", genre: ["射击","休闲"] },
+  { cat: "射击类 (FPS/TPS)", name: "Science Fiction Shooting", file: "Simulation Management Type/Shooting category/Science fiction shooting(32s).wav", genre: ["射击","科幻"] },
+  { cat: "射击类 (FPS/TPS)", name: "Hardcore Competition", file: "Simulation Management Type/Shooting category/Hardcore competition(32s).wav", genre: ["射击","硬核"] }
+];
+
+const GAME_TYPE_MAP = [
+  { type: "平台跳跃", icon: "🦘", sfx: ["24_platform","2_foley","11_stinger","1_ui"], bgmCats: ["通用/跨类型"] },
+  { type: "动作游戏", icon: "⚔️", sfx: ["3_combat","2_foley","5_magic","8_disaster","11_stinger"], bgmCats: ["动作类 (ACT)"] },
+  { type: "角色扮演", icon: "🎮", sfx: ["20_rpg","3_combat","5_magic","6_item","13_creature","2_foley"], bgmCats: ["角色扮演 (RPG)","动作角色扮演 (ARPG)"] },
+  { type: "射击游戏", icon: "🔫", sfx: ["3_combat","19_stg","7_vehicle","10_cyber"], bgmCats: ["射击类 (FPS/TPS)"] },
+  { type: "竞速游戏", icon: "🏎️", sfx: ["7_vehicle","12_sports","11_stinger"], bgmCats: ["竞速类 (RAC)"] },
+  { type: "格斗游戏", icon: "🥊", sfx: ["3_combat","2_foley","11_stinger"], bgmCats: ["格斗类 (FTG)"] },
+  { type: "策略塔防", icon: "🏰", sfx: ["22_tower","3_combat","5_magic"], bgmCats: ["策略类 (SLG)"] },
+  { type: "模拟经营", icon: "🏪", sfx: ["25_sim","16_farm","9_building","1_ui"], bgmCats: ["模拟经营类"] },
+  { type: "休闲益智", icon: "🧩", sfx: ["14_casual","1_ui","11_stinger"], bgmCats: ["休闲益智类","搞笑娱乐类"] },
+  { type: "音游节奏", icon: "🥁", sfx: ["21_rhythm","11_stinger","1_ui"], bgmCats: ["洗脑节奏类"] },
+  { type: "棋牌桌游", icon: "♟️", sfx: ["18_board","1_ui","11_stinger"], bgmCats: ["卡牌类 (CCG/TCG)"] },
+  { type: "体育竞技", icon: "⚽", sfx: ["12_sports","2_foley","11_stinger"], bgmCats: ["体育类 (SPG)"] },
+  { type: "Roguelike", icon: "💀", sfx: ["23_rogue","3_combat","5_magic","6_item"], bgmCats: [] },
+  { type: "AVG视觉小说", icon: "📖", sfx: ["26_avg","15_narrative","1_ui"], bgmCats: [] },
+  { type: "沙盒生存", icon: "⛏️", sfx: ["16_farm","9_building","4_ambient","6_item","8_disaster"], bgmCats: ["沙盒类"] },
+  { type: "恐怖惊悚", icon: "👻", sfx: ["4_ambient","9_building","15_narrative"], bgmCats: ["恐怖惊悚类"] },
+  { type: "科幻赛博", icon: "🤖", sfx: ["10_cyber","7_vehicle","19_stg"], bgmCats: [] },
+  { type: "古风武侠", icon: "🏯", sfx: ["17_era","3_combat","5_magic","13_creature"], bgmCats: ["国风仙侠武侠"] },
+  { type: "多人在线", icon: "🌐", sfx: ["3_combat","2_foley","5_magic","4_ambient"], bgmCats: ["多人在线RPG","娱乐竞技类"] },
+  { type: "放置挂机", icon: "⏳", sfx: ["1_ui","11_stinger","14_casual"], bgmCats: ["放置类"] }
+];
+
+// ========== HELPERS ==========
+const catMap = {};
+CATEGORIES.forEach(c => catMap[c.id] = c);
+const totalFiles = SOUND_ASSETS.reduce((s, a) => s + a.count, 0);
+const catColors = ['#6366f1','#06b6d4','#22c55e','#f97316','#ec4899','#eab308','#8b5cf6','#ef4444','#14b8a6','#f43f5e','#0ea5e9','#a855f7','#d946ef','#84cc16'];
+function getCatColor(catId) {
+  const idx = CATEGORIES.findIndex(c => c.id === catId);
+  return catColors[idx % catColors.length];
+}
+
+// ========== THEME ==========
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.querySelector('.theme-toggle').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ========== TABS ==========
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
+  document.querySelectorAll('.sidebar').forEach(s => s.classList.remove('mobile-open'));
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function toggleMobileSidebar() {
+  const activePage = document.querySelector('.page.active');
+  const sb = activePage ? activePage.querySelector('.sidebar') : null;
+  if (sb) sb.classList.toggle('mobile-open');
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard() {
+  const loopCount = SOUND_ASSETS.filter(a => a.loop).length;
+  const statsHtml = [
+    { icon: '🎵', val: SOUND_ASSETS.length, label: '音效条目 SFX Entries' },
+    { icon: '📁', val: totalFiles, label: '总文件数 Total Files' },
+    { icon: '🎼', val: BGM_LIBRARY.length, label: 'BGM 曲目' },
+    { icon: '📂', val: CATEGORIES.length, label: '分类 Categories' },
+    { icon: '🔄', val: loopCount, label: '循环音效 Loop' },
+    { icon: '🎮', val: GAME_TYPE_MAP.length, label: '游戏类型 Game Types' }
+  ].map(s => `<div class="stat-card"><div class="stat-icon">${s.icon}</div><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div></div>`).join('');
+  document.getElementById('dash-stats').innerHTML = statsHtml;
+
+  const catsHtml = CATEGORIES.map(c => {
+    const assetCount = SOUND_ASSETS.filter(a => a.cat === c.id).length;
+    return `<div class="cat-chip" onclick="switchTab('sfx');filterSfxByCat('${c.id}')">
+      <div class="chip-icon">${c.icon}</div>
+      <div class="chip-info"><div class="chip-cn">${c.name}</div><div class="chip-en">${c.nameEn}</div></div>
+      <div class="chip-count">${assetCount}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('dash-cats').innerHTML = catsHtml;
+}
+
+// ========== SFX ==========
+let sfxView = 'grid';
+let sfxFilter = 'all';
+let sfxSearch = '';
+let sfxPage = 1;
+const SFX_PER_PAGE = 40;
+
+function filterSfxByCat(catId) {
+  sfxFilter = catId;
+  sfxPage = 1;
+  document.querySelectorAll('#sfx-sidebar .sidebar-item').forEach(el => el.classList.toggle('active', el.dataset.cat === catId));
+  renderSfx();
+}
+
+function buildSfxSidebar() {
+  let html = '<div class="sidebar-title">全部分类</div>';
+  const allCount = SOUND_ASSETS.length;
+  html += `<div class="sidebar-item ${sfxFilter==='all'?'active':''}" data-cat="all" onclick="sfxFilter='all';sfxPage=1;document.querySelectorAll('#sfx-sidebar .sidebar-item').forEach(e=>e.classList.remove('active'));this.classList.add('active');renderSfx()">
+    <span class="icon">📋</span>全部<span class="cnt">${allCount}</span></div>`;
+  CATEGORIES.forEach(c => {
+    const cnt = SOUND_ASSETS.filter(a => a.cat === c.id).length;
+    if (cnt === 0) return;
+    html += `<div class="sidebar-item" data-cat="${c.id}" onclick="filterSfxByCat('${c.id}')">
+      <span class="icon">${c.icon}</span>${c.name.split(' ')[0]}<span class="cnt">${cnt}</span></div>`;
+  });
+  document.getElementById('sfx-sidebar').innerHTML = html;
+}
+
+function getFilteredSfx() {
+  let list = SOUND_ASSETS;
+  if (sfxFilter !== 'all') list = list.filter(a => a.cat === sfxFilter);
+  if (sfxSearch) {
+    const q = sfxSearch.toLowerCase();
+    list = list.filter(a => a.name.toLowerCase().includes(q) || a.nameEn.toLowerCase().includes(q) || a.files.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function renderSfx() {
+  const filtered = getFilteredSfx();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / SFX_PER_PAGE));
+  if (sfxPage > totalPages) sfxPage = totalPages;
+  const start = (sfxPage - 1) * SFX_PER_PAGE;
+  const pageItems = filtered.slice(start, start + SFX_PER_PAGE);
+
+  document.getElementById('sfx-count-badge').textContent = `${filtered.length} 条目 / ${filtered.reduce((s,a)=>s+a.count,0)} 文件`;
+
+  if (pageItems.length === 0) {
+    const noRes = '<div class="no-results"><div class="nr-icon">🔍</div><p>未找到匹配的音效条目</p></div>';
+    document.getElementById('sfx-grid').innerHTML = noRes;
+    document.getElementById('sfx-table').innerHTML = noRes;
+    document.getElementById('sfx-pagination').innerHTML = '';
+    return;
+  }
+
+  if (sfxView === 'grid') {
+    document.getElementById('sfx-grid').style.display = '';
+    document.getElementById('sfx-table').style.display = 'none';
+    document.getElementById('sfx-grid').innerHTML = pageItems.map(a => {
+      const cat = catMap[a.cat];
+      const color = getCatColor(a.cat);
+      return `<div class="card">
+        <span class="card-cat" style="background:${color}22;color:${color}">${cat ? cat.icon+' '+cat.name : a.cat}</span>
+        <div class="cn-name">${a.name}</div>
+        <div class="en-name">${a.nameEn}</div>
+        <div class="card-meta">
+          <span class="meta-tag files">${a.count} 文件</span>
+          <span class="meta-tag ${a.loop?'loop':'oneshot'}">${a.loop?'🔄 Loop':'⏹ One-shot'}</span>
+        </div>
+        ${a.desc ? '<div class="desc">'+a.desc+'</div>' : ''}
+        <div class="path">${a.cat}/${a.sub}/${a.files}</div>
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('sfx-grid').style.display = 'none';
+    document.getElementById('sfx-table').style.display = '';
+    document.getElementById('sfx-table').innerHTML = `<table>
+      <thead><tr><th>分类</th><th>中文名称</th><th>英文名称</th><th>文件数</th><th>文件路径</th><th>循环</th></tr></thead>
+      <tbody>${pageItems.map(a => {
+        const cat = catMap[a.cat];
+        return `<tr>
+          <td>${cat ? cat.icon : ''}${cat ? ' '+cat.name.split(' ')[0] : a.cat}</td>
+          <td><span class="cn">${a.name}</span></td>
+          <td><span class="en">${a.nameEn}</span></td>
+          <td>${a.count}</td>
+          <td style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted);max-width:200px;word-break:break-all">${a.cat}/${a.sub}/${a.files}</td>
+          <td>${a.loop ? '🔄' : '—'}</td>
+        </tr>`;
+      }).join('')}</tbody></table>`;
+  }
+
+  let pagHtml = '';
+  if (totalPages > 1) {
+    pagHtml += `<button ${sfxPage<=1?'disabled':''} onclick="sfxPage=1;renderSfx()">«</button>`;
+    pagHtml += `<button ${sfxPage<=1?'disabled':''} onclick="sfxPage--;renderSfx()">‹</button>`;
+    const range = 2;
+    let pStart = Math.max(1, sfxPage - range);
+    let pEnd = Math.min(totalPages, sfxPage + range);
+    if (pStart > 1) pagHtml += '<span class="page-info">…</span>';
+    for (let i = pStart; i <= pEnd; i++) {
+      pagHtml += `<button class="${i===sfxPage?'active':''}" onclick="sfxPage=${i};renderSfx()">${i}</button>`;
+    }
+    if (pEnd < totalPages) pagHtml += '<span class="page-info">…</span>';
+    pagHtml += `<button ${sfxPage>=totalPages?'disabled':''} onclick="sfxPage++;renderSfx()">›</button>`;
+    pagHtml += `<button ${sfxPage>=totalPages?'disabled':''} onclick="sfxPage=${totalPages};renderSfx()">»</button>`;
+    pagHtml += `<span class="page-info">${sfxPage}/${totalPages}</span>`;
+  }
+  document.getElementById('sfx-pagination').innerHTML = pagHtml;
+}
+
+function setSfxView(v) {
+  sfxView = v;
+  document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  renderSfx();
+}
+
+document.getElementById('sfx-search').addEventListener('input', function() {
+  sfxSearch = this.value.trim();
+  sfxPage = 1;
+  renderSfx();
+});
+
+// ========== BGM ==========
+let bgmFilter = 'all';
+let bgmSearch = '';
+
+function buildBgmSidebar() {
+  const cats = [...new Set(BGM_LIBRARY.map(b => b.cat))];
+  let html = '<div class="sidebar-title">BGM 分类</div>';
+  html += `<div class="sidebar-item ${bgmFilter==='all'?'active':''}" data-bcat="all" onclick="bgmFilter='all';document.querySelectorAll('#bgm-sidebar .sidebar-item').forEach(e=>e.classList.remove('active'));this.classList.add('active');renderBgm()">
+    <span class="icon">🎼</span>全部<span class="cnt">${BGM_LIBRARY.length}</span></div>`;
+  cats.forEach(c => {
+    const cnt = BGM_LIBRARY.filter(b => b.cat === c).length;
+    html += `<div class="sidebar-item" data-bcat="${c}" onclick="bgmFilter='${c}';document.querySelectorAll('#bgm-sidebar .sidebar-item').forEach(e=>e.classList.remove('active'));this.classList.add('active');renderBgm()">
+      <span class="icon">🎵</span>${c.length > 8 ? c.substring(0,8)+'…' : c}<span class="cnt">${cnt}</span></div>`;
+  });
+  document.getElementById('bgm-sidebar').innerHTML = html;
+}
+
+function renderBgm() {
+  let list = BGM_LIBRARY;
+  if (bgmFilter !== 'all') list = list.filter(b => b.cat === bgmFilter);
+  if (bgmSearch) {
+    const q = bgmSearch.toLowerCase();
+    list = list.filter(b => b.name.toLowerCase().includes(q) || b.cat.toLowerCase().includes(q) || b.genre.some(g => g.toLowerCase().includes(q)));
+  }
+  document.getElementById('bgm-count-badge').textContent = `${list.length} 首`;
+  if (list.length === 0) {
+    document.getElementById('bgm-grid').innerHTML = '<div class="no-results"><div class="nr-icon">🎵</div><p>未找到匹配的BGM</p></div>';
+    return;
+  }
+  document.getElementById('bgm-grid').innerHTML = list.map(b => `<div class="bgm-card">
+    <div class="bgm-name">${b.name}</div>
+    <div class="bgm-file">${b.file}</div>
+    <div style="font-size:.75rem;color:var(--text-secondary);margin-top:4px">分类: ${b.cat}</div>
+    <div class="bgm-tags">${b.genre.map(g => '<span class="bgm-tag">'+g+'</span>').join('')}</div>
+  </div>`).join('');
+}
+
+document.getElementById('bgm-search').addEventListener('input', function() {
+  bgmSearch = this.value.trim();
+  renderBgm();
+});
+
+// ========== GAME TYPES ==========
+function renderGameTypes() {
+  document.getElementById('gt-grid').innerHTML = GAME_TYPE_MAP.map(gt => {
+    const sfxCats = gt.sfx.map(id => catMap[id]).filter(Boolean);
+    const sfxCount = gt.sfx.reduce((s, id) => s + SOUND_ASSETS.filter(a => a.cat === id).length, 0);
+    const sfxFiles = gt.sfx.reduce((s, id) => s + SOUND_ASSETS.filter(a => a.cat === id).reduce((ss,a)=>ss+a.count,0), 0);
+    const bgmCount = gt.bgmCats.reduce((s, bc) => s + BGM_LIBRARY.filter(b => b.cat === bc).length, 0);
+    return `<div class="gt-card">
+      <div class="gt-header"><span class="gt-icon">${gt.icon}</span><span class="gt-type">${gt.type}</span></div>
+      <div class="gt-section">
+        <div class="gt-section-title">推荐音效分类 SFX Categories</div>
+        <div class="gt-tags">${sfxCats.map(c => '<span class="gt-tag">'+c.icon+' '+c.name+'</span>').join('')}</div>
+      </div>
+      ${gt.bgmCats.length ? '<div class="gt-section"><div class="gt-section-title">推荐 BGM 分类</div><div class="gt-tags">'+gt.bgmCats.map(bc => '<span class="gt-tag bgm">🎵 '+bc+'</span>').join('')+'</div></div>' : ''}
+      <div class="gt-counts">
+        <div class="gt-count-item">音效 <strong>${sfxCount}</strong> 条</div>
+        <div class="gt-count-item">文件 <strong>${sfxFiles}</strong> 个</div>
+        <div class="gt-count-item">BGM <strong>${bgmCount}</strong> 首</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== FORM ==========
+function buildFormOptions() {
+  const sel = document.getElementById('form-game-type');
+  GAME_TYPE_MAP.forEach(gt => {
+    const opt = document.createElement('option');
+    opt.value = gt.type;
+    opt.textContent = gt.icon + ' ' + gt.type;
+    sel.appendChild(opt);
+  });
+  const checksDiv = document.getElementById('form-sfx-checks');
+  CATEGORIES.forEach(c => {
+    checksDiv.innerHTML += `<label><input type="checkbox" name="sfx_types" value="${c.name}"><span>${c.icon} ${c.name.split(' ')[0]}</span></label>`;
+  });
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('form-submit-btn');
+  const fb = document.getElementById('form-feedback');
+  btn.disabled = true;
+  btn.textContent = '提交中…';
+  fb.className = 'form-feedback';
+  fb.style.display = 'none';
+
+  const form = document.getElementById('request-form');
+  const fd = new FormData(form);
+  const data = {};
+  fd.forEach((val, key) => {
+    if (key === 'sfx_types') {
+      if (!data[key]) data[key] = [];
+      data[key].push(val);
+    } else {
+      data[key] = val;
+    }
+  });
+  if (data.sfx_types) data.sfx_types = data.sfx_types.join(', ');
+
+  try {
+    const resp = await fetch('https://formspree.io/f/xpwdgjkq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (resp.ok) {
+      fb.className = 'form-feedback success';
+      fb.textContent = '✓ 需求已成功提交！我们将尽快与您联系。';
+      fb.style.display = 'block';
+      form.reset();
+    } else {
+      throw new Error('Server error');
+    }
+  } catch (err) {
+    fb.className = 'form-feedback error';
+    fb.textContent = '✕ 提交失败，请检查网络连接后重试。';
+    fb.style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.textContent = '提交需求 Submit';
+}
+
+// ========== MODAL ==========
+function showNamingModal() { document.getElementById('naming-modal').classList.add('show'); }
+function closeNamingModal() { document.getElementById('naming-modal').classList.remove('show'); }
+document.getElementById('naming-modal').addEventListener('click', function(e) { if (e.target === this) closeNamingModal(); });
+
+// ========== INIT ==========
+renderDashboard();
+buildSfxSidebar();
+renderSfx();
+buildBgmSidebar();
+renderBgm();
+renderGameTypes();
+buildFormOptions();
+</script>
+</body>
+</html>
