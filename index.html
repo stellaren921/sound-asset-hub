@@ -1333,7 +1333,7 @@ async function submitForm(e) {
   if (data.sfx_types) data.sfx_types = data.sfx_types.join(', ');
 
   try {
-    const resp = await fetch('https://formspree.io/f/xpwdgjkq', {
+    const resp = await fetch('https://formsubmit.co/ajax/1040424917@qq.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(data)
