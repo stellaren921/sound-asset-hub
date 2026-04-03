@@ -1332,25 +1332,22 @@ async function submitForm(e) {
   });
   if (data.sfx_types) data.sfx_types = data.sfx_types.join(', ');
 
-  try {
-    const resp = await fetch('https://formspree.io/f/xpwdgjkq', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    if (resp.ok) {
-      fb.className = 'form-feedback success';
-      fb.textContent = '✓ 需求已成功提交！我们将尽快与您联系。';
-      fb.style.display = 'block';
-      form.reset();
-    } else {
-      throw new Error('Server error');
-    }
-  } catch (err) {
-    fb.className = 'form-feedback error';
-    fb.textContent = '✕ 提交失败，请检查网络连接后重试。';
-    fb.style.display = 'block';
-  }
+  const lines = [];
+  if (data.company) lines.push('公司/团队: ' + data.company);
+  if (data.contact_name) lines.push('联系人: ' + data.contact_name);
+  if (data.contact_email) lines.push('邮箱: ' + data.contact_email);
+  if (data.game_type) lines.push('游戏类型: ' + data.game_type);
+  if (data.sfx_types) lines.push('所需音效类型: ' + data.sfx_types);
+  if (data.sfx_count) lines.push('预估数量: ' + data.sfx_count);
+  if (data.deadline) lines.push('交付时间: ' + data.deadline);
+  if (data.budget) lines.push('预算范围: ' + data.budget);
+  if (data.details) lines.push('详细描述:\n' + data.details);
+  const subject = encodeURIComponent('【Sound Asset Hub】音效需求提交 - ' + (data.company || data.contact_name || '未填写'));
+  const body = encodeURIComponent(lines.join('\n'));
+  window.open('mailto:1040424917@qq.com?subject=' + subject + '&body=' + body, '_self');
+  fb.className = 'form-feedback success';
+  fb.textContent = '✓ 正在打开邮件客户端，请发送邮件完成提交。如未弹出，请手动发送邮件至 1040424917@qq.com';
+  fb.style.display = 'block';
   btn.disabled = false;
   btn.textContent = '提交需求 Submit';
 }
